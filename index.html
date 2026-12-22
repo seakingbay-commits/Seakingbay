@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>海王湾冷冻食品 - 在线配送点单</title>
+    <script src="https://cloudflare.com"></script>
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --warning: #d97706;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 95px; }
+        
+        .header {
+            background: linear-gradient(135deg, #0369a1, #0ea5e9);
+            color: white;
+            padding: 20px 16px;
+            position: relative;
+        }
+        .header h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+        .header .ssm { font-size: 12px; opacity: 0.9; margin-bottom: 4px; }
+        .header .origin-addr { font-size: 11px; opacity: 0.85; margin-bottom: 8px; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        .admin-btn {
+            position: absolute;
+            top: 18px;
+            right: 16px;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .tabs {
+            display: flex;
+            overflow-x: auto;
+            background: white;
+            padding: 10px 12px;
+            gap: 8px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .tab {
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: var(--bg);
+            color: var(--muted);
+            font-size: 13px;
+            white-space: nowrap;
+            cursor: pointer;
+            border: none;
+        }
+        .tab.active { background: var(--primary); color: white; font-weight: 600; }
+
+        .container { max-width: 600px; margin: 0 auto; padding: 12px; }
+        .product-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            align-items: center;
+        }
+        .product-img {
+            width: 75px;
+            height: 75px;
+            border-radius: 8px;
+            background: #e0f2fe;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+        .product-info { flex: 1; }
+        .product-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+        .product-desc { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+        .product-bottom { display: flex; justify-content: space-between; align-items: center; }
+        .product-price { color: var(--primary); font-weight: 700; font-size: 16px; }
+        
+        .qty-control { display: flex; align-items: center; gap: 10px; }
+        .qty-btn {
+            width: 28px; height: 28px; border-radius: 50%;
+            border: 1px solid var(--primary); background: white; color: var(--primary);
+            font-size: 18px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .qty-btn.add { background: var(--primary); color: white; }
+        .qty-num { font-size: 14px; font-weight: 600; min-width: 18px; text-align: center; }
+
+        .form-section {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .form-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; border-left: 4px solid var(--primary); padding-left: 8px; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: white;
+        }
+
+        .gps-btn {
+            width: 100%;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #7dd3fc;
+            padding: 11px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .gps-btn:active { background: #bae6fd; }
+        .shipping-status {
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+        }
+        .shipping-status.free { background: #f0fdf4; border-color: #86efac; color: #166534; }
+        .shipping-status.paid { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+        .shipping-status.out { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+
+        .zone-table {
+            font-size: 12px;
+            color: var(--muted);
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 8px;
+            line-height: 1.6;
+        }
+
+        .bottom-bar {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: white; border-top: 1px solid var(--border);
+            padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+            z-index: 20; box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+        .total-box .label { font-size: 12px; color: var(--muted); }
+        .total-box .amount { font-size: 20px; font-weight: 800; color: var(--primary); }
+        .checkout-btn {
+            background: var(--primary); color: white; border: none;
+            padding: 12px 24px; border-radius: 25px; font-size: 15px; font-weight: 600; cursor: pointer;
+        }
+        .checkout-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+        .modal {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+            z-index: 50; overflow-y: auto; padding: 16px; align-items: center; justify-content: center;
+        }
+        .modal.show { display: flex; }
+        .modal-content {
+            background: white; width: 100%; max-width: 480px; border-radius: 14px;
+            padding: 20px; max-height: 90vh; overflow-y: auto;
+        }
+
+        .receipt-box {
+            background: #fff; border: 1px dashed #94a3b8; padding: 18px; border-radius: 8px;
+            font-size: 13px; line-height: 1.6; color: #0f172a;
+        }
+        .receipt-header { text-align: center; border-bottom: 1px dashed #cbd5e1; padding-bottom: 10px; margin-bottom: 10px; }
+        .receipt-header h2 { font-size: 17px; }
+        .receipt-row { display: flex; justify-content: space-between; margin: 4px 0; }
+        .receipt-divider { border-top: 1px dashed #cbd5e1; margin: 10px 0; }
+        .receipt-total { font-size: 16px; font-weight: 800; color: var(--primary); }
+        .action-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+        .btn-wa { background: #25D366; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; text-align: center; }
+        .btn-save { background: var(--primary); color: white; border: none; padding: 11px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; }
+        .btn-close { background: #e2e8f0; color: var(--text); border: none; padding: 10px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+
+        .admin-item { border: 1px solid var(--border); padding: 10px; border-radius: 8px; margin-bottom: 10px; background: #f8fafc; }
+        .admin-row { display: flex; gap: 8px; margin-bottom: 6px; }
+        .admin-row input { padding: 6px; border: 1px solid var(--border); border-radius: 4px; font-size: 13px; width: 100%; }
+        .btn-sm { padding: 5px 10px; border-radius: 4px; border: none; cursor: pointer; font-size: 12px; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-add { background: var(--success); color: white; width: 100%; padding: 10px; margin-bottom: 12px; border-radius: 6px; border: none; font-weight: 600; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <button class="admin-btn" onclick="openAdmin()">⚙️ 商家管理</button>
+        <h1>海王湾冷冻食品</h1>
+        <div class="ssm">SSM 注册号: 202603158705 (003861056-A)</div>
+        <div class="origin-addr">📍 发货起点: No.22, Jalan Bertam 22, Taman Daya 81100, JB</div>
+        <span class="badge">🚚 新山至古来冷链专人配送</span>
+    </div>
+
+    <div class="tabs" id="categoryTabs"></div>
+
+    <div class="container">
+        <div id="productList"></div>
+
+        <div class="form-section">
+            <div class="form-title">🚚 配送区域与自动算运费</div>
+            
+            <button type="button" class="gps-btn" onclick="detectGPSLocation()">
+                📍 点击一键定位当前位置（自动算距离运费）
+            </button>
+
+            <div class="form-group">
