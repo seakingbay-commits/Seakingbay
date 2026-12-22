@@ -1,210 +1,204 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>海王湾冷冻食品 - 在线配送点单</title>
-    <script src="https://cloudflare.com"></script>
-    <style>
-        :root { --primary: #0284c7; --primary-dark: #0369a1; --bg: #f1f5f9; --card: #ffffff; --text: #1e293b; --muted: #64748b; --border: #e2e8f0; --success: #16a34a; }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background: var(--bg); color: var(--text); padding-bottom: 95px; }
-        .header { background: linear-gradient(135deg, #0369a1, #0ea5e9); color: white; padding: 20px 16px; position: relative; }
-        .header h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
-        .header .ssm { font-size: 12px; opacity: 0.9; margin-bottom: 4px; }
-        .header .origin-addr { font-size: 11px; opacity: 0.85; margin-bottom: 8px; }
-        .header .badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 20px; font-size: 12px; }
-        .admin-btn { position: absolute; top: 18px; right: 16px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4); color: white; padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
-        .tabs { display: flex; overflow-x: auto; background: white; padding: 10px 12px; gap: 8px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
-        .tab { padding: 6px 14px; border-radius: 20px; background: var(--bg); color: var(--muted); font-size: 13px; white-space: nowrap; cursor: pointer; border: none; }
-        .tab.active { background: var(--primary); color: white; font-weight: 600; }
-        .container { max-width: 600px; margin: 0 auto; padding: 12px; }
-        .product-card { background: var(--card); border-radius: 12px; padding: 12px; margin-bottom: 12px; display: flex; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); align-items: center; }
-        .product-img { width: 75px; height: 75px; border-radius: 8px; background: #e0f2fe; display: flex; align-items: center; justify-content: center; font-size: 32px; flex-shrink: 0; }
-        .product-info { flex: 1; }
-        .product-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
-        .product-desc { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-        .product-bottom { display: flex; justify-content: space-between; align-items: center; }
-        .product-price { color: var(--primary); font-weight: 700; font-size: 16px; }
-        .qty-control { display: flex; align-items: center; gap: 10px; }
-        .qty-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--primary); background: white; color: var(--primary); font-size: 18px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        .qty-btn.add { background: var(--primary); color: white; }
-        .qty-num { font-size: 14px; font-weight: 600; min-width: 18px; text-align: center; }
-        .form-section { background: white; border-radius: 12px; padding: 16px; margin-top: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-        .form-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; border-left: 4px solid var(--primary); padding-left: 8px; }
-        .form-group { margin-bottom: 12px; }
-        .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
-        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: white; }
-        .gps-btn { width: 100%; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; padding: 11px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 10px; }
-        .shipping-status { padding: 10px 12px; border-radius: 8px; font-size: 13px; line-height: 1.5; margin-bottom: 12px; background: #f8fafc; border: 1px solid var(--border); }
-        .shipping-status.free { background: #f0fdf4; border-color: #86efac; color: #166534; }
-        .shipping-status.paid { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
-        .shipping-status.out { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
-        .zone-table { font-size: 12px; color: var(--muted); background: #f8fafc; padding: 10px; border-radius: 8px; margin-top: 8px; line-height: 1.6; }
-        .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid var(--border); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 20; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); }
-        .total-box .label { font-size: 12px; color: var(--muted); }
-        .total-box .amount { font-size: 20px; font-weight: 800; color: var(--primary); }
-        .checkout-btn { background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 25px; font-size: 15px; font-weight: 600; cursor: pointer; }
-        .checkout-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 50; overflow-y: auto; padding: 16px; align-items: center; justify-content: center; }
-        .modal.show { display: flex; }
-        .modal-content { background: white; width: 100%; max-width: 480px; border-radius: 14px; padding: 20px; max-height: 90vh; overflow-y: auto; }
-        .receipt-box { background: #fff; border: 1px dashed #94a3b8; padding: 18px; border-radius: 8px; font-size: 13px; line-height: 1.6; color: #0f172a; }
-        .receipt-header { text-align: center; border-bottom: 1px dashed #cbd5e1; padding-bottom: 10px; margin-bottom: 10px; }
-        .receipt-header h2 { font-size: 17px; }
-        .receipt-row { display: flex; justify-content: space-between; margin: 4px 0; }
-        .receipt-divider { border-top: 1px dashed #cbd5e1; margin: 10px 0; }
-        .receipt-total { font-size: 16px; font-weight: 800; color: var(--primary); }
-        .action-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
-        .btn-wa { background: #25D366; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; text-align: center; }
-        .btn-save { background: var(--primary); color: white; border: none; padding: 11px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; }
-        .btn-close { background: #e2e8f0; color: var(--text); border: none; padding: 10px; border-radius: 8px; font-size: 14px; cursor: pointer; }
-        .admin-item { border: 1px solid var(--border); padding: 10px; border-radius: 8px; margin-bottom: 10px; background: #f8fafc; }
-        .admin-row { display: flex; gap: 8px; margin-bottom: 6px; }
-        .admin-row input { padding: 6px; border: 1px solid var(--border); border-radius: 4px; font-size: 13px; width: 100%; }
-        .btn-sm { padding: 5px 10px; border-radius: 4px; border: none; cursor: pointer; font-size: 12px; }
-        .btn-danger { background: #ef4444; color: white; }
-        .btn-add { background: var(--success); color: white; width: 100%; padding: 10px; margin-bottom: 12px; border-radius: 6px; border: none; font-weight: 600; cursor: pointer; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>海王湾冷冻食品 Sea King Bay</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Microsoft YaHei",sans-serif}
+body{background:#f1f5f9;color:#1e293b;padding-bottom:90px}
+.hd{background:linear-gradient(135deg,#075985,#0284c7);color:#fff;padding:20px 16px;text-align:center;position:relative}
+.adm-btn{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.25);border:1px solid #fff;color:#fff;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer}
+.logo{width:80px;height:80px;background:#fff;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;padding:8px}
+.hd h1{font-size:22px;margin-bottom:2px}
+.en{font-size:13px;color:#fcd34d;font-weight:700;font-style:italic;margin-bottom:4px}
+.sub{font-size:12px;opacity:.9;margin-bottom:4px}
+.wrap{max-width:650px;margin:0 auto;padding:15px}
+.box{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.adm{display:none;border:2px solid #0284c7;background:#f0f9ff}
+.adm.on{display:block}
+.tit{font-size:16px;font-weight:700;margin-bottom:12px;border-left:4px solid #0369a1;padding-left:10px}
+.row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.qbtn{width:32px;height:32px;border-radius:50%;border:1px solid #0369a1;background:#fff;color:#0369a1;font-size:18px;font-weight:700;cursor:pointer}
+.qbtn.p{background:#0369a1;color:#fff}
+.fg{margin-bottom:12px}
+.fg label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.fg input,.fg textarea,.fg select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+.gps{width:100%;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;padding:11px;border-radius:8px;font-weight:700;cursor:pointer;margin-bottom:10px}
+.st{padding:10px;border-radius:8px;font-size:13px;background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:12px}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;padding:12px 20px;display:flex;justify-content:center}
+.bar-in{width:100%;max-width:650px;display:flex;justify-content:space-between;align-items:center}
+.sbtn{background:#0369a1;color:#fff;border:none;padding:12px 26px;border-radius:25px;font-size:15px;font-weight:700;cursor:pointer}
+.sbtn:disabled{background:#cbd5e1}
+.mod{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99;padding:16px;align-items:center;justify-content:center}
+.mod.on{display:flex}
+.mbox{background:#fff;width:100%;max-width:450px;border-radius:14px;padding:20px}
+.rcp{border:1px dashed #64748b;padding:15px;border-radius:8px;font-size:13px;line-height:1.7}
+.bwa{width:100%;background:#25D366;color:#fff;border:none;padding:12px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px}
+.bcl{width:100%;background:#e2e8f0;border:none;padding:10px;border-radius:8px;cursor:pointer;margin-top:8px}
+</style>
 </head>
 <body>
-    <div class="header">
-        <button class="admin-btn" onclick="openAdmin()">⚙️ 商家管理</button>
-        <h1>海王湾冷冻食品</h1>
-        <div class="ssm">SSM 注册号: 202603158705 (003861056-A)</div>
-        <div class="origin-addr">📍 发货起点: No.22, Jalan Bertam 22, Taman Daya 81100, JB</div>
-        <span class="badge">🚚 新山至古来冷链专人配送</span>
+<div class="hd">
+  <button type="button" class="adm-btn" onclick="openAdm()">⚙️ 商家改菜单</button>
+  <div class="logo">
+    <svg viewBox="0 0 120 110" width="64" height="60">
+      <path d="M46 34 C44 22,36 22,37 15 C38 11,42 12,42 17 C42 20,45 22,48 21 C47 15,49 11,52 12 C55 13,53 19,52 24 C55 23,58 20,59 17 C60 14,63 15,62 19 C60 25,53 28,52 34 Z" fill="#f59e0b"/>
+      <path d="M68 34 C66 23,60 22,61 16 C62 12,65 13,65 18 C65 21,68 22,70 21 C70 15,72 11,75 12 C78 13,76 19,74 24 C77 23,80 20,81 17 C82 14,85 15,84 19 C82 25,75 28,74 34 Z" fill="#f59e0b"/>
+      <path d="M35 50 C48 28,82 28,96 48 C84 62,56 62,44 74 C40 66,36 58,35 50 Z" fill="#0369a1"/>
+      <path d="M46 36 L34 32 L39 44 Z" fill="#0369a1"/>
+      <path d="M45 56 C58 46,78 46,92 49 C78 60,56 60,45 72 C43 65,44 60,45 56 Z" fill="#38bdf8"/>
+      <circle cx="83" cy="43" r="2.2" fill="#fff"/>
+      <path d="M18 76 C35 68,52 84,72 74 C86 67,98 70,106 75 C94 74,84 74,70 81 C50 91,34 75,18 76 Z" fill="#0ea5e9"/>
+      <path d="M22 84 C38 78,54 92,76 82 C88 76,98 78,104 82 C92 82,82 83,72 88 C52 97,36 85,22 84 Z" fill="#0369a1"/>
+    </svg>
+  </div>
+  <h1>海王湾冷冻食品</h1>
+  <div class="en">— Sea King Bay —</div>
+  <div class="sub">SSM: 202603158705 (003861056-A)</div>
+  <div class="sub" style="font-size:11px">📍 No.22, Jalan Bertam 22, Taman Daya 81100, JB</div>
+</div>
+<div class="wrap">
+  <div class="box adm" id="admBox">
+    <div class="tit">⚙️ 商家改菜单</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <input type="text" id="nName" placeholder="商品名称" style="padding:8px;flex:1">
+      <input type="number" id="nPrice" placeholder="价格RM" style="padding:8px;width:90px">
+      <button type="button" onclick="addIt()" style="background:#16a34a;color:#fff;border:none;padding:8px 14px;border-radius:6px">添加</button>
     </div>
-    <div class="tabs" id="categoryTabs"></div>
-    <div class="container">
-        <div id="productList"></div>
-        <div class="form-section">
-            <div class="form-title">🚚 配送区域与自动算运费</div>
-            <button type="button" class="gps-btn" onclick="detectGPSLocation()">📍 点击一键定位当前位置（自动算距离运费）</button>
-            <div class="form-group">
-                <label>或手动选择您的配送区域 *</label>
-                <select id="zoneSelect" onchange="onZoneManualChange()">
-                    <option value="">-- 请选择配送区域 / 点击上方定位 --</option>
-                    <option value="0" data-label="近区免邮 (Taman Daya / Setia Indah / Mount Austin)">Taman Daya / Setia Indah / Mount Austin — 免运费 (RM 0)</option>
-                    <option value="5" data-label="邻近区 (Taman Gaya / Ulu Tiram 周边)">Taman Gaya / Ulu Tiram / Desa Tebrau — 运费 RM 5</option>
-                    <option value="10" data-label="中区 (JB市区 / Permas / Skudai / Tampoi)">JB 中区 (市区 / Permas / Skudai / Tampoi) — 运费 RM 10</option>
-                    <option value="15" data-label="远区 (Kulai 古来 / Senai 士乃 / 远区)">JB 远区 (最远至 Kulai 古来 / Senai) — 运费 RM 15</option>
-                    <option value="out" data-label="超出古来范围（需联系商家确认）">超出古来以外地区 — 请先联系商家</option>
-                </select>
-            </div>
-            <div class="shipping-status" id="shippingStatus">💡 请点击上方 <b>一键定位</b> 或选择 <b>配送区域</b> 自动计算运费。</div>
-            <div class="form-group"><label>收货人姓名 *</label><input type="text" id="custName" placeholder="请输入您的名字"></div>
-            <div class="form-group"><label>联系电话 (WhatsApp) *</label><input type="tel" id="custPhone" placeholder="例如: 012-3456789"></div>
-            <div class="form-group"><label>详细配送地址 *</label><textarea id="custAddress" rows="2" placeholder="请输入完整门牌号、路名、住宅区名称"></textarea></div>
-            <div class="form-group">
-                <label>期望配送时段</label>
-                <select id="deliveryTime">
-                    <option value="尽快安排配送">尽快安排配送</option>
-                    <option value="上午 (10:00 AM - 1:00 PM)">上午 (10:00 AM - 1:00 PM)</option>
-                    <option value="下午 (2:00 PM - 6:00 PM)">下午 (2:00 PM - 6:00 PM)</option>
-                    <option value="晚上 (6:00 PM - 9:00 PM)">晚上 (6:00 PM - 9:00 PM)</option>
-                </select>
-            </div>
-            <div class="form-group"><label>订单备注 (选填)</label><input type="text" id="custNote" placeholder="例如: 放在门口 / 到了打电话"></div>
-            <div class="zone-table">
-                <b>📋 配送运费参考标准（从 Taman Daya 出发）：</b><br>
-                • <b>RM 0 (免运费)</b>：Taman Daya、Setia Indah、Mount Austin（约 6km 内）<br>
-                • <b>RM 5</b>：Taman Gaya、Ulu Tiram 周边（约 6–14km）<br>
-                • <b>RM 10</b>：新山中区（约 14–24km）<br>
-                • <b>RM 15</b>：远区，最远至古来 Kulai（约 24–38km）
-            </div>
-        </div>
+    <div id="edList"></div>
+    <button type="button" class="bcl" onclick="document.getElementById('admBox').classList.remove('on')">完成收起</button>
+  </div>
+  <div class="box"><div class="tit">🥟 选购冷冻食品</div><div id="mBox"></div></div>
+  <div class="box">
+    <div class="tit">🚚 配送与收货信息</div>
+    <button type="button" class="gps" onclick="getGps()">📍 一键定位自动算运费</button>
+    <div class="fg">
+      <label>或选择配送区域 *</label>
+      <select id="zSel" onchange="setZone()">
+        <option value="">-- 请选择配送区域 --</option>
+        <option value="0">Taman Daya / Setia Indah / Mount Austin — 免运费 (RM 0)</option>
+        <option value="5">Taman Gaya / Ulu Tiram — 运费 RM 5</option>
+        <option value="10">JB 中区 (市区 / Permas / Skudai) — 运费 RM 10</option>
+        <option value="15">JB 远区 (最远至 Kulai 古来) — 运费 RM 15</option>
+        <option value="out">超出古来范围 — 联系商家</option>
+      </select>
     </div>
-    <div class="bottom-bar">
-        <div class="total-box"><div class="label" id="summaryText">未选购商品</div><div class="amount" id="totalAmount">RM 0.00</div></div>
-        <button class="checkout-btn" id="submitBtn" onclick="generateOrder()" disabled>生成单据并下单</button>
-    </div>
-    <div class="modal" id="receiptModal">
-        <div class="modal-content">
-            <div class="receipt-box" id="receiptCaptureArea">
-                <div class="receipt-header">
-                    <h2>海王湾冷冻食品</h2>
-                    <div style="font-size:11px; color:#64748b;">SSM: 202603158705 (003861056-A)</div>
-                    <div style="font-size:11px; color:#64748b;">Tel: +6011-6134 5943</div>
-                    <div style="margin-top:6px; font-weight:700; color:#0284c7;">【 电子订购单据 / ORDER RECEIPT 】</div>
-                </div>
-                <div id="receiptMeta"></div><div class="receipt-divider"></div>
-                <div id="receiptItems"></div><div class="receipt-divider"></div>
-                <div id="receiptTotals"></div><div class="receipt-divider"></div>
-                <div id="receiptCustomer" style="font-size:12px;"></div>
-                <div style="text-align:center; margin-top:12px; font-size:11px; color:#64748b;">感谢惠顾海王湾冷冻食品！请保存此单据作为凭证。</div>
-            </div>
-            <div class="action-btns">
-                <button class="btn-wa" onclick="sendToWhatsApp()">📲 1. 发送订单到商家 WhatsApp</button>
-                <button class="btn-save" onclick="downloadReceiptImage()">🖼️ 2. 保存电子单据图片给顾客</button>
-                <button class="btn-close" onclick="closeModal('receiptModal')">返回修改订单</button>
-            </div>
-        </div>
-    </div>
-    <div class="modal" id="adminModal">
-        <div class="modal-content">
-            <h3 style="margin-bottom:12px;">⚙️ 商家商品列表管理</h3>
-            <button class="btn-add" onclick="addNewProduct()">+ 添加新冷冻商品</button>
-            <div id="adminProductList"></div>
-            <div style="display:flex; gap:10px; margin-top:15px;">
-                <button class="btn-save" style="flex:1;" onclick="saveAdminSettings()">保存所有修改</button>
-                <button class="btn-close" onclick="closeModal('adminModal')">取消</button>
-            </div>
-        </div>
-    </div>
+    <div class="st" id="sMsg">💡 请定位或选择配送区域。</div>
+    <div class="fg"><label>收货人姓名 *</label><input type="text" id="cN"></div>
+    <div class="fg"><label>联系电话 *</label><input type="tel" id="cP"></div>
+    <div class="fg"><label>详细地址 *</label><textarea id="cA" rows="2"></textarea></div>
+    <div class="fg"><label>备注 (选填)</label><input type="text" id="cM"></div>
+  </div>
+</div>
+<div class="bar"><div class="bar-in"><div><div style="font-size:12px;color:#64748b" id="sTxt">未选购商品</div><div style="font-size:22px;font-weight:800;color:#0369a1" id="tAmt">RM 0.00</div></div><button type="button" class="sbtn" id="bOrd" onclick="doOrd()" disabled>生成单据并下单</button></div></div>
+<div class="mod" id="rMod"><div class="mbox"><div class="rcp" id="rBody"></div><button type="button" class="bwa" onclick="goWa()">📲 发送订单到商家 WhatsApp</button><button type="button" class="bcl" onclick="window.print()">🖨️ 打印 / 保存电子单据</button><button type="button" class="bcl" onclick="document.getElementById('rMod').classList.remove('on')">返回修改</button></div></div>
 <script>
-    const MERCHANT_PHONE = "601161345943";
-    const ADMIN_PASSWORD = "8888";
-    const ORIGIN_LAT = 1.5400813;
-    const ORIGIN_LNG = 103.7664153;
-    const DEFAULT_DATA = {
-        products: [
-            { id: 1, category: "手工饺子", name: "招牌三文鱼饺子 (15粒装)", price: 18.00, icon: "🥟", desc: "新鲜三文鱼肉制作，鲜嫩多汁" },
-            { id: 2, category: "手工饺子", name: "韭菜猪肉手工水饺 (20粒装)", price: 15.00, icon: "🥟", desc: "皮薄馅大，传统手工捏制" },
-            { id: 3, category: "冷冻海鲜", name: "急冻去壳大虾仁 (500g)", price: 28.00, icon: "🦐", desc: "个头饱满，解冻即烹" },
-            { id: 4, category: "冷冻海鲜", name: "挪威三文鱼切片 (300g)", price: 32.00, icon: "🐟", desc: "深海急冻锁鲜，适合香煎" },
-            { id: 5, category: "火锅丸类", name: "爆汁手打鱼丸 (500g)", price: 14.50, icon: "🍢", desc: "Q弹爽口，火锅汤面必备" },
-            { id: 6, category: "速食小吃", name: "香脆黄金炸云吞 (18粒装)", price: 13.00, icon: "🍤", desc: "空气炸锅或油炸皆可" }
-        ]
-    };
-    let storeData = JSON.parse(localStorage.getItem("haiwangwan_store_v2")) || DEFAULT_DATA;
-    let cart = {};
-    let currentCategory = "全部";
-    let lastOrderText = "";
-    let lastOrderId = "";
-    let currentShippingFee = null;
-    let currentZoneLabel = "";
-    let customerGpsLink = "";
-    let isOutOfRange = false;
+var MENU = JSON.parse(localStorage.getItem("skb_m")) || [{id:1,name:"冷冻饺子",price:12}];
+var cart = {}, fee = null, zTxt = "", gUrl = "", out = false, wa = "";
 
-    function init() { renderCategories(); renderProducts(); updateSummary(); }
-    function renderCategories() {
-        const categories = ["全部", ...new Set(storeData.products.map(p => p.category))];
-        document.getElementById("categoryTabs").innerHTML = categories.map(cat => `<button class="tab ${cat === currentCategory ? 'active' : ''}" onclick="selectCategory('${cat}')">${cat}</button>`).join("");
+function draw() {
+  var b = document.getElementById("mBox");
+  b.innerHTML = "";
+  MENU.forEach(function(it) {
+    var q = cart[it.id] || 0;
+    var r = document.createElement("div");
+    r.className = "row";
+    r.innerHTML = "<div><b>" + it.name + "</b><div style='color:#0369a1;font-weight:700'>RM " + Number(it.price).toFixed(2) + "</div></div>";
+    var qb = document.createElement("div");
+    qb.style.display = "flex"; qb.style.gap = "10px"; qb.style.alignItems = "center";
+    if (q > 0) {
+      var m = document.createElement("button"); m.type="button"; m.className="qbtn"; m.textContent="-";
+      m.onclick = function(){ cart[it.id]--; if(cart[it.id]<=0) delete cart[it.id]; draw(); sum(); };
+      var s = document.createElement("b"); s.textContent = q;
+      qb.appendChild(m); qb.appendChild(s);
     }
-    function selectCategory(cat) { currentCategory = cat; renderCategories(); renderProducts(); }
-    function renderProducts() {
-        const filtered = currentCategory === "全部" ? storeData.products : storeData.products.filter(p => p.category === currentCategory);
-        document.getElementById("productList").innerHTML = filtered.map(p => {
-            const qty = cart[p.id] || 0;
-            return `<div class="product-card"><div class="product-img">${p.icon || '❄️'}</div><div class="product-info"><div class="product-name">${p.name}</div><div class="product-desc">${p.desc || ''}</div><div class="product-bottom"><div class="product-price">RM ${Number(p.price).toFixed(2)}</div><div class="qty-control">${qty > 0 ? `<button class="qty-btn" onclick="changeQty(${p.id}, -1)">-</button><span class="qty-num">${qty}</span>` : ''}<button class="qty-btn add" onclick="changeQty(${p.id}, 1)">+</button></div></div></div></div>`;
-        }).join("");
-    }
-    function changeQty(id, delta) { cart[id] = (cart[id] || 0) + delta; if (cart[id] <= 0) delete cart[id]; renderProducts(); updateSummary(); }
-    function getStraightDistanceKm(lat1, lon1, lat2, lon2) {
-        const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
-        const a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon/2) * Math.sin(dLon/2);
-        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-    }
-    function detectGPSLocation() {
-        const statusBox = document.getElementById("shippingStatus");
-        if (!navigator.geolocation) { alert("浏览器不支持定位，请手动选择区域。"); return; }
-        statusBox.className = "shipping-status"; statusBox.innerHTML = "⏳ 正在获取您的 GPS 位置...";
-        navigator.geolocation.getCurrentPosition((pos) => {
-            const lat = pos.coords.latitude, lng = pos.coords.longitude;
-            customerGpsLink = `https://google.com{lat},${lng}`;
-            const roadKm = getStraightDistanceKm(ORIGIN_LAT, ORIGIN_LNG, lat, lng) * 1.32;
-            const kmDisplay = roadKm.toFixed(1), selectEl = document.getElementById("zoneSelect");
-            isOutOfRange = false;
-            if (roadKm <= 6.0) { currentShippingFee = 0; currentZoneLabel = `GPS测距约 ${kmDisplay} km (免邮区)`; selectEl.value = "0"; statusBox.className = "shipping-status free"; statusBox.innerHTML = `✅ 定位成功！距本店约 <b>${kmDisplay} km</b>，<b>运费：RM 0.00（免运费）</b>`; }
-            else if (roadKm <= 14.0) { currentShippingFee = 5; currentZoneLabel = `GPS测距约 ${kmDisplay} km (Taman Gaya/Ulu Tiram区)`; selectEl.value = "5"; statusBox.className = "shipping-status paid"; statusBox.innerHTML = `✅ 定位成功！距本店约 <b>${kmDisplay} km</b>，<b>自动计算运费：RM 5.00</b>`; }
+    var p = document.createElement("button"); p.type="button"; p.className="qbtn p"; p.textContent="+";
+    p.onclick = function(){ cart[it.id]=(cart[it.id]||0)+1; draw(); sum(); };
+    qb.appendChild(p); r.appendChild(qb); b.appendChild(r);
+  });
+}
+
+function sum() {
+  var s = 0, c = 0;
+  MENU.forEach(function(it){ if(cart[it.id]){ s += it.price * cart[it.id]; c += cart[it.id]; } });
+  var btn = document.getElementById("bOrd");
+  if (c === 0) { document.getElementById("sTxt").textContent="未选购商品"; document.getElementById("tAmt").textContent="RM 0.00"; btn.disabled=true; }
+  else if (out) { document.getElementById("sTxt").textContent="超区需联系商家"; document.getElementById("tAmt").textContent="RM "+s.toFixed(2)+"+"; btn.disabled=false; }
+  else if (fee === null) { document.getElementById("sTxt").textContent="已选 "+c+" 件（请选择区域）"; document.getElementById("tAmt").textContent="RM "+s.toFixed(2); btn.disabled=false; }
+  else { document.getElementById("sTxt").textContent="已选 "+c+" 件 (运费 RM "+fee.toFixed(2)+")"; document.getElementById("tAmt").textContent="RM "+(s+fee).toFixed(2); btn.disabled=false; }
+}
+
+function setZone() {
+  var sel = document.getElementById("zSel"), v = sel.value, m = document.getElementById("sMsg");
+  gUrl = ""; out = false;
+  if (v === "") { fee = null; zTxt = ""; m.textContent = "💡 请定位或选择配送区域。"; }
+  else if (v === "out") { fee = null; out = true; zTxt = "超区"; m.textContent = "⚠️ 超出古来范围，请联系商家。"; }
+  else { fee = parseFloat(v); zTxt = sel.options[sel.selectedIndex].text; m.textContent = "✅ 已选：" + zTxt; }
+  sum();
+}
+
+function getGps() {
+  var m = document.getElementById("sMsg");
+  if (!navigator.geolocation) { alert("不支持定位"); return; }
+  m.textContent = "⏳ 定位中...";
+  navigator.geolocation.getCurrentPosition(function(pos) {
+    var la = pos.coords.latitude, ln = pos.coords.longitude;
+    gUrl = "https://maps.google.com/?q=" + la + "," + ln;
+    var R=6371, dLa=(la-1.5400813)*Math.PI/180, dLn=(ln-103.7664153)*Math.PI/180;
+    var a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(1.5400813*Math.PI/180)*Math.cos(la*Math.PI/180)*Math.sin(dLn/2)*Math.sin(dLn/2);
+    var km = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)) * 1.32, sel = document.getElementById("zSel");
+    out = false;
+    if (km <= 6) { fee=0; sel.value="0"; zTxt="GPS约"+km.toFixed(1)+"km(免邮)"; }
+    else if (km <= 14) { fee=5; sel.value="5"; zTxt="GPS约"+km.toFixed(1)+"km(RM5)"; }
+    else if (km <= 24) { fee=10; sel.value="10"; zTxt="GPS约"+km.toFixed(1)+"km(RM10)"; }
+    else if (km <= 38) { fee=15; sel.value="15"; zTxt="GPS约"+km.toFixed(1)+"km(RM15)"; }
+    else { fee=null; out=true; sel.value="out"; zTxt="超区"; }
+    m.textContent = "✅ 定位完成：" + zTxt; sum();
+  }, function(){ m.textContent = "⚠️ 定位失败，请手动选区。"; });
+}
+
+function doOrd() {
+  if (out) { window.open("https://wa.me/601161345943?text=" + encodeURIComponent("您好海王湾冷冻食品，请问古来以外地区可以配送吗？")); return; }
+  if (fee === null) { alert("请先选择配送区域！"); return; }
+  var n=document.getElementById("cN").value.trim(), p=document.getElementById("cP").value.trim(), a=document.getElementById("cA").value.trim(), mm=document.getElementById("cM").value.trim();
+  if (!n || !p || !a) { alert("请填写姓名、电话和地址！"); return; }
+  var s = 0, lines = "";
+  MENU.forEach(function(it){ if(cart[it.id]){ var lt=it.price*cart[it.id]; s+=lt; lines += it.name + " x" + cart[it.id] + " = RM " + lt.toFixed(2) + "\n"; } });
+  var oid = "HWW" + Date.now().toString().slice(-6);
+  var txt = "海王湾冷冻食品 Sea King Bay\nSSM: 202603158705 (003861056-A)\n单号: " + oid + "\n----------------\n" + lines + "----------------\n小计: RM " + s.toFixed(2) + "\n运费: RM " + fee.toFixed(2) + " (" + zTxt + ")\n总额: RM " + (s+fee).toFixed(2) + "\n----------------\n收货人: " + n + " (" + p + ")\n地址: " + a + (gUrl?"\n定位: "+gUrl:"") + (mm?"\n备注: "+mm:"");
+  wa = txt;
+  document.getElementById("rBody").innerText = txt;
+  document.getElementById("rMod").classList.add("on");
+}
+
+function goWa() { window.open("https://wa.me/601161345943?text=" + encodeURIComponent(wa)); }
+
+function openAdm() {
+  if (prompt("管理密码(8888):") !== "8888") return;
+  drawAdm(); document.getElementById("admBox").classList.add("on");
+}
+
+function drawAdm() {
+  var el = document.getElementById("edList"); el.innerHTML = "";
+  MENU.forEach(function(it, i) {
+    var d = document.createElement("div"); d.style.cssText="display:flex;gap:6px;margin-bottom:6px";
+    var i1 = document.createElement("input"); i1.value=it.name; i1.style.flex="1"; i1.onchange=function(){ MENU[i].name=this.value; sv(); };
+    var i2 = document.createElement("input"); i2.type="number"; i2.value=it.price; i2.style.width="70px"; i2.onchange=function(){ MENU[i].price=parseFloat(this.value)||0; sv(); };
+    var b = document.createElement("button"); b.textContent="删"; b.onclick=function(){ MENU.splice(i,1); sv(); };
+    d.appendChild(i1); d.appendChild(i2); d.appendChild(b); el.appendChild(d);
+  });
+}
+
+function addIt() {
+  var n=document.getElementById("nName").value.trim(), p=parseFloat(document.getElementById("nPrice").value);
+  if (!n || isNaN(p)) return;
+  MENU.push({id:Date.now(),name:n,price:p});
+  document.getElementById("nName").value=""; document.getElementById("nPrice").value=""; sv();
+}
+
+function sv() { localStorage.setItem("skb_m", JSON.stringify(MENU)); draw(); drawAdm(); sum(); }
+draw();
+</script>
+</body>
+</html>
