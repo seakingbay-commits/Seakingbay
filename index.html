@@ -6,38 +6,61 @@
 <title>海王湾冷冻食品 Sea King Bay - 在线配送点单</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:"Microsoft YaHei",sans-serif}
-body{background:#f1f5f9;color:#1e293b;padding-bottom:90px}
-.hd{background:linear-gradient(135deg,#075985,#0284c7);color:#fff;padding:22px 16px;text-align:center}
-.logo{width:82px;height:82px;background:#fff;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;padding:8px}
+body{background:#f1f5f9;color:#1e293b;padding-bottom:95px}
+.hd{background:linear-gradient(135deg,#075985,#0284c7);color:#fff;padding:20px 16px;text-align:center}
+.logo{width:80px;height:80px;background:#fff;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;padding:8px}
 .hd h1{font-size:22px;margin-bottom:2px}
 .en{font-size:13px;color:#fcd34d;font-weight:700;font-style:italic;margin-bottom:4px}
-.sub{font-size:12px;opacity:.92;margin-bottom:4px}
-.wrap{max-width:650px;margin:0 auto;padding:15px}
+.sub{font-size:12px;opacity:.92;margin-bottom:3px}
+.wrap{max-width:680px;margin:0 auto;padding:14px}
+.ad-banner{margin-bottom:14px;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.1);background:#000;display:none}
+.ad-banner.show{display:block}
+.ad-banner img{width:100%;max-height:280px;object-fit:cover;display:block}
+.ad-banner video,.ad-banner iframe{width:100%;height:240px;border:none;display:block}
 .box{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 .adm{display:none;border:2px solid #0284c7;background:#f0f9ff}
 .adm.on{display:block}
 .tit{font-size:16px;font-weight:700;margin-bottom:12px;border-left:4px solid #0369a1;padding-left:10px}
-.row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f1f5f9;gap:12px}
 .row:last-child{border-bottom:none}
+.row.soldout{opacity:.62}
+.item-l{display:flex;align-items:center;gap:12px;flex:1}
+.p-img{width:80px;height:80px;border-radius:10px;object-fit:cover;background:#e0f2fe;flex-shrink:0;cursor:zoom-in;border:1px solid #e2e8f0}
+.p-noimg{width:80px;height:80px;border-radius:10px;background:#e0f2fe;display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0}
+.p-en{font-size:12px;color:#475569;font-weight:600;margin-top:1px}
+.p-spec{font-size:12px;color:#64748b;background:#f1f5f9;display:inline-block;padding:2px 7px;border-radius:4px;margin-top:4px}
+.sold-tag{background:#ef4444;color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px}
 .qbtn{width:32px;height:32px;border-radius:50%;border:1px solid #0369a1;background:#fff;color:#0369a1;font-size:18px;font-weight:700;cursor:pointer}
 .qbtn.p{background:#0369a1;color:#fff}
 .fg{margin-bottom:12px}
 .fg label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
 .fg input,.fg textarea,.fg select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;background:#fff}
+.promo-row{display:flex;gap:8px}
+.promo-btn{background:#0284c7;color:#fff;border:none;padding:0 16px;border-radius:8px;font-weight:700;cursor:pointer;white-space:nowrap}
 .gps{width:100%;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;padding:11px;border-radius:8px;font-weight:700;cursor:pointer;margin-bottom:10px}
 .st{padding:10px;border-radius:8px;font-size:13px;background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:12px}
 .bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;padding:12px 20px;display:flex;justify-content:center;z-index:20}
-.bar-in{width:100%;max-width:650px;display:flex;justify-content:space-between;align-items:center}
+.bar-in{width:100%;max-width:680px;display:flex;justify-content:space-between;align-items:center}
 .sbtn{background:#0369a1;color:#fff;border:none;padding:12px 26px;border-radius:25px;font-size:15px;font-weight:700;cursor:pointer}
 .sbtn:disabled{background:#cbd5e1;cursor:not-allowed}
-.mod{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99;padding:16px;align-items:center;justify-content:center}
+.mod{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:99;padding:16px;align-items:center;justify-content:center;overflow-y:auto}
 .mod.on{display:flex}
-.mbox{background:#fff;width:100%;max-width:440px;border-radius:14px;padding:20px}
+.mbox{background:#fff;width:100%;max-width:450px;border-radius:14px;padding:20px;max-height:90vh;overflow-y:auto}
 .rcp{border:1px dashed #64748b;padding:15px;border-radius:8px;font-size:13px;line-height:1.7}
 .bwa{width:100%;background:#25D366;color:#fff;border:none;padding:12px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px}
 .bpr{width:100%;background:#0369a1;color:#fff;border:none;padding:11px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;margin-top:8px}
 .bcl{width:100%;background:#e2e8f0;border:none;padding:10px;border-radius:8px;cursor:pointer;margin-top:8px}
-.sync-tag{font-size:12px;color:#16a34a;font-weight:700;margin-bottom:8px}
+.sync-tag{font-size:12px;color:#16a34a;font-weight:700;margin-bottom:10px}
+.adm-sec{background:#fff;border:1px solid #bae6fd;border-radius:10px;padding:12px;margin-bottom:12px}
+.adm-sec-t{font-size:14px;font-weight:700;color:#0369a1;margin-bottom:8px}
+.adm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.adm-grid input,.adm-full{padding:7px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;width:100%}
+.thumb{width:52px;height:52px;border-radius:6px;object-fit:cover;background:#e2e8f0;border:1px solid #cbd5e1}
+.file-lbl{background:#0284c7;color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;cursor:pointer;display:inline-block}
+.stk-btn{padding:6px 10px;border-radius:6px;border:none;font-size:12px;font-weight:700;cursor:pointer}
+.stk-in{background:#dcfce7;color:#166534}
+.stk-out{background:#fee2e2;color:#991b1b}
+.tag-chip{display:inline-flex;align-items:center;gap:6px;background:#e0f2fe;color:#0369a1;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;margin:4px 4px 0 0}
 </style>
 </head>
 <body>
@@ -62,94 +85,183 @@ body{background:#f1f5f9;color:#1e293b;padding-bottom:90px}
 </div>
 
 <div class="wrap">
+  <!-- 顶部广告横幅区（照片或影片） -->
+  <div class="ad-banner" id="adBannerBox"></div>
+
+  <!-- 商家云端管理后台 -->
   <div class="box adm" id="admBox">
-    <div class="tit">⚙️ 商家云端后台（修改后全网顾客实时同步）</div>
+    <div class="tit">⚙️ 商家云端后台（所有修改全网实时同步）</div>
     <div class="sync-tag" id="syncStatus">☁️ 已连接云端数据库</div>
-    <div style="display:flex;gap:8px;margin-bottom:10px">
-      <input type="text" id="nName" placeholder="新商品名称" style="padding:8px;flex:1;border:1px solid #cbd5e1;border-radius:6px">
-      <input type="number" step="0.1" id="nPrice" placeholder="价格RM" style="padding:8px;width:95px;border:1px solid #cbd5e1;border-radius:6px">
-      <button type="button" onclick="addIt()" style="background:#16a34a;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:700;cursor:pointer">+ 添加</button>
+
+    <!-- 1. 顶部广告横幅设置 -->
+    <div class="adm-sec">
+      <div class="adm-sec-t">📢 1. 顶部宣传广告设置（海报照片或影片）</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+        <select id="adTypeSel" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px">
+          <option value="none">不显示广告</option>
+          <option value="image">显示宣传海报照片</option>
+          <option value="video">显示宣传影片链接 (YouTube/MP4)</option>
+        </select>
+        <label class="file-lbl">📷 上传广告海报<input type="file" accept="image/*" style="display:none" onchange="uploadAdImg(this)"></label>
+      </div>
+      <input type="text" id="adVideoUrl" class="adm-full" placeholder="若选影片，请在此粘贴 YouTube 链接或 MP4 影片网址" style="margin-bottom:8px">
+      <button type="button" onclick="saveAdConfig()" style="background:#0284c7;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer">保存广告设置</button>
     </div>
+
+    <!-- 2. 促销折扣码设置 -->
+    <div class="adm-sec">
+      <div class="adm-sec-t">🎟️ 2. 促销折扣编号设置（Promo Code）</div>
+      <div style="display:flex;gap:8px;margin-bottom:6px">
+        <input type="text" id="newCode" placeholder="折扣编号（如：SKB5）" style="padding:7px;flex:1;border:1px solid #cbd5e1;border-radius:6px;text-transform:uppercase">
+        <input type="number" step="0.5" id="newDisc" placeholder="扣减 RM（如：5）" style="padding:7px;width:120px;border:1px solid #cbd5e1;border-radius:6px">
+        <button type="button" onclick="addPromo()" style="background:#16a34a;color:#fff;border:none;padding:7px 12px;border-radius:6px;font-weight:700;cursor:pointer">+ 添加</button>
+      </div>
+      <div id="promoList"></div>
+    </div>
+
+    <!-- 3. 新增冷冻食品 -->
+    <div class="adm-sec" style="background:#e0f2fe">
+      <div class="adm-sec-t">+ 3. 新增冷冻食品（中英双语 + 重量数量 + 照片）</div>
+      <div class="adm-grid">
+        <input type="text" id="nName" placeholder="中文名称（如：招牌手工水饺）">
+        <input type="text" id="nEn" placeholder="English Name (e.g. Dumplings)">
+        <input type="text" id="nSpec" placeholder="重量/数量（如：500g / 约20粒）">
+        <input type="number" step="0.1" id="nPrice" placeholder="价格 RM（如：12）">
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;align-items:center;gap:8px">
+          <img id="newPreview" class="thumb" src="" style="display:none">
+          <label class="file-lbl">📷 选择食品照片<input type="file" id="nPhoto" accept="image/*" style="display:none" onchange="previewNewImg(this)"></label>
+        </div>
+        <button type="button" onclick="addIt()" style="background:#16a34a;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:700;cursor:pointer">确认上架</button>
+      </div>
+    </div>
+
+    <!-- 4. 现有商品管理列表 -->
     <div id="edList"></div>
-    <button type="button" class="bcl" onclick="logoutAdm()">退出商家模式</button>
+    <button type="button" class="bcl" onclick="logoutAdm()">退出商家模式（恢复顾客视角）</button>
   </div>
 
+  <!-- 顾客选购区 -->
   <div class="box">
-    <div class="tit">🥟 选购冷冻食品</div>
-    <div id="mBox"><div style="color:#64748b;font-size:14px;padding:10px 0">⏳ 正在同步最新菜单...</div></div>
-  </div>
-
-  <div class="box">
-    <div class="tit">🚚 配送与收货信息</div>
-    <button type="button" class="gps" onclick="getGps()">📍 一键定位当前位置（自动算距离运费）</button>
-    <div class="fg">
-      <label>或手动选择配送区域 *</label>
-      <select id="zSel" onchange="setZone()">
-        <option value="">-- 请选择配送区域 --</option>
-        <option value="0">Taman Daya / Setia Indah / Mount Austin — 免运费 (RM 0)</option>
-        <option value="5">Taman Gaya / Ulu Tiram — 运费 RM 5</option>
-        <option value="10">JB 中区 (市区 / Permas / Skudai) — 运费 RM 10</option>
-        <option value="15">JB 远区 (最远至 Kulai 古来) — 运费 RM 15</option>
-        <option value="out">超出古来范围 — 联系商家</option>
-      </select>
-    </div>
-    <div class="st" id="sMsg">💡 请定位或选择配送区域以计算运费。</div>
-    <div class="fg"><label>收货人姓名 *</label><input type="text" id="cN" placeholder="请输入收货人姓名"></div>
-    <div class="fg"><label>联系电话 (WhatsApp) *</label><input type="tel" id="cP" placeholder="例如: 012-3456789"></div>
-    <div class="fg"><label>详细配送地址 *</label><textarea id="cA" rows="2" placeholder="请输入完整门牌号、路名、住宅区"></textarea></div>
-    <div class="fg"><label>订单备注 (选填)</label><input type="text" id="cM" placeholder="例如: 放在门口 / 到了打电话"></div>
-  </div>
-</div>
-
-<div class="bar">
-  <div class="bar-in">
-    <div>
-      <div style="font-size:12px;color:#64748b" id="sTxt">未选购商品</div>
-      <div style="font-size:22px;font-weight:800;color:#0369a1" id="tAmt">RM 0.00</div>
-    </div>
-    <button type="button" class="sbtn" id="bOrd" onclick="doOrd()" disabled>生成单据并下单</button>
-  </div>
-</div>
-
-<div class="mod" id="loginMod">
-  <div class="mbox">
-    <div class="tit">🔐 商家后台登录</div>
-    <div class="fg"><label>User ID</label><input type="text" id="uidIn" placeholder="请输入 User ID"></div>
-    <div class="fg"><label>Password</label><input type="password" id="pwdIn" placeholder="请输入 Password"></div>
-    <button type="button" class="bpr" onclick="checkLogin()">确认登录</button>
-    <button type="button" class="bcl" onclick="document.getElementById('loginMod').classList.remove('on')">取消</button>
-  </div>
-</div>
-
-<div class="mod" id="rMod">
-  <div class="mbox">
-    <div class="rcp" id="rBody"></div>
-    <button type="button" class="bwa" onclick="goWa()">📲 1. 发送订单到商家 WhatsApp</button>
-    <button type="button" class="bpr" onclick="window.print()">🖨️ 2. 打印 / 保存电子单据</button>
-    <button type="button" class="bcl" onclick="document.getElementById('rMod').classList.remove('on')">返回修改</button>
-  </div>
-</div>
 <script>
-var DB_URL = "https://seakingbay-250c0-default-rtdb.asia-southeast1.firebasedatabase.app/menu.json";
-var DEFAULT_MENU = [{id:1, name:"冷冻饺子", price:12}];
-var MENU = [];
-var cart = {}, fee = null, zTxt = "", gUrl = "", out = false, wa = "";
+```text
+var DB_URL = "https://seakingbay-250c0-default-rtdb.asia-southeast1.firebasedatabase.app/store.json";
+var DEFAULT_STORE = {
+  menu: [{id:1, name:"冷冻饺子", en:"Frozen Dumplings", spec:"500g / 约20粒装", price:12, img:"", soldOut:false}],
+  promos: [],
+  ad: { type:"none", img:"", video:"" }
+};
+var STORE = JSON.parse(JSON.stringify(DEFAULT_STORE));
+var cart = {}, fee = null, zTxt = "", gUrl = "", out = false, wa = "", tempNewImg = "", activePromo = null;
 
-function loadCloudMenu() {
+function compressImage(file, maxW, callback) {
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var img = new Image();
+    img.onload = function() {
+      var canvas = document.createElement("canvas");
+      var scale = img.width > maxW ? maxW / img.width : 1;
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      var ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      callback(canvas.toDataURL("image/jpeg", 0.72));
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function previewNewImg(input) {
+  if (input.files && input.files[0]) {
+    compressImage(input.files[0], 450, function(b64) {
+      tempNewImg = b64;
+      var prev = document.getElementById("newPreview");
+      prev.src = b64;
+      prev.style.display = "block";
+    });
+  }
+}
+
+function uploadAdImg(input) {
+  if (input.files && input.files[0]) {
+    compressImage(input.files[0], 800, function(b64) {
+      STORE.ad.img = b64;
+      STORE.ad.type = "image";
+      document.getElementById("adTypeSel").value = "image";
+      sv();
+      alert("✅ 宣传海报已上传并同步！");
+    });
+  }
+}
+
+function saveAdConfig() {
+  STORE.ad.type = document.getElementById("adTypeSel").value;
+  STORE.ad.video = document.getElementById("adVideoUrl").value.trim();
+  sv();
+  alert("✅ 广告设置已更新！");
+}
+
+function renderAdBanner() {
+  var box = document.getElementById("adBannerBox");
+  box.innerHTML = "";
+  box.classList.remove("show");
+  if (!STORE.ad || STORE.ad.type === "none") return;
+
+  if (STORE.ad.type === "image" && STORE.ad.img) {
+    var im = document.createElement("img");
+    im.src = STORE.ad.img;
+    box.appendChild(im);
+    box.classList.add("show");
+  } else if (STORE.ad.type === "video" && STORE.ad.video) {
+    var url = STORE.ad.video;
+    if (url.indexOf("youtube.com") !== -1 || url.indexOf("youtu.be") !== -1) {
+      var vid = "";
+      if (url.indexOf("v=") !== -1) vid = url.split("v=")[1].split("&")[0];
+      else if (url.indexOf("youtu.be/") !== -1) vid = url.split("youtu.be/")[1].split("?")[0];
+      else if (url.indexOf("shorts/") !== -1) vid = url.split("shorts/")[1].split("?")[0];
+      if (vid) {
+        var ifr = document.createElement("iframe");
+        ifr.src = "https://www.youtube.com/embed/" + vid;
+        ifr.allowFullscreen = true;
+        box.appendChild(ifr);
+        box.classList.add("show");
+      }
+    } else {
+      var v = document.createElement("video");
+      v.src = url;
+      v.controls = true;
+      v.playsInline = true;
+      box.appendChild(v);
+      box.classList.add("show");
+    }
+  }
+}
+
+function zoomPhoto(src) {
+  if (!src) return;
+  document.getElementById("zoomImg").src = src;
+  document.getElementById("imgZoomMod").classList.add("on");
+}
+
+function loadCloudStore() {
   fetch(DB_URL)
     .then(function(res){ return res.json(); })
     .then(function(data){
-      if (data && Array.isArray(data) && data.length > 0) {
-        MENU = data.filter(function(x){ return x !== null; });
+      if (data && data.menu) {
+        STORE.menu = Array.isArray(data.menu) ? data.menu.filter(function(x){ return x !== null; }) : DEFAULT_STORE.menu;
+        STORE.promos = Array.isArray(data.promos) ? data.promos.filter(function(x){ return x !== null; }) : [];
+        STORE.ad = data.ad || { type:"none", img:"", video:"" };
       } else {
-        MENU = DEFAULT_MENU;
         syncToCloud();
       }
+      renderAdBanner();
       draw();
       drawAdm();
     })
     .catch(function(){
-      MENU = DEFAULT_MENU;
+      renderAdBanner();
       draw();
       drawAdm();
     });
@@ -161,13 +273,13 @@ function syncToCloud() {
   fetch(DB_URL, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(MENU)
+    body: JSON.stringify(STORE)
   })
   .then(function(){
-    if (st) st.textContent = "✅ 云端同步成功！所有顾客已更新最新菜单";
+    if (st) st.textContent = "✅ 云端同步成功！所有顾客已更新最新内容";
   })
   .catch(function(){
-    if (st) st.textContent = "⚠️ 同步失败，请检查 Firebase Rules 是否设为 true";
+    if (st) st.textContent = "⚠️ 同步失败，请检查网络或 Firebase Rules";
   });
 }
 
@@ -196,49 +308,133 @@ function logoutAdm() {
 function draw() {
   var b = document.getElementById("mBox");
   b.innerHTML = "";
-  if (MENU.length === 0) {
+  if (STORE.menu.length === 0) {
     b.innerHTML = "<div style='color:#64748b'>暂无上架商品</div>";
     return;
   }
-  MENU.forEach(function(it) {
+  STORE.menu.forEach(function(it) {
+    if (it.soldOut && cart[it.id]) { delete cart[it.id]; }
     var q = cart[it.id] || 0;
     var r = document.createElement("div");
-    r.className = "row";
+    r.className = "row" + (it.soldOut ? " soldout" : "");
+
+    var left = document.createElement("div");
+    left.className = "item-l";
+
+    if (it.img) {
+      var im = document.createElement("img");
+      im.className = "p-img";
+      im.src = it.img;
+      im.onclick = function(){ zoomPhoto(it.img); };
+      left.appendChild(im);
+    } else {
+      var noim = document.createElement("div");
+      noim.className = "p-noimg";
+      noim.textContent = "🥟";
+      left.appendChild(noim);
+    }
+
     var info = document.createElement("div");
     var nm = document.createElement("b");
+    nm.style.fontSize = "15px";
     nm.textContent = it.name;
-    var pr = document.createElement("div");
-    pr.style.cssText = "color:#0369a1;font-weight:700;margin-top:3px";
-    pr.textContent = "RM " + Number(it.price).toFixed(2);
     info.appendChild(nm);
+
+    if (it.en) {
+      var en = document.createElement("div");
+      en.className = "p-en";
+      en.textContent = it.en;
+      info.appendChild(en);
+    }
+    if (it.spec) {
+      var sp = document.createElement("div");
+      sp.className = "p-spec";
+      sp.textContent = "📦 " + it.spec;
+      info.appendChild(sp);
+    }
+
+    var pr = document.createElement("div");
+    pr.style.cssText = "color:#0369a1;font-weight:700;margin-top:5px;font-size:15px";
+    pr.textContent = "RM " + Number(it.price).toFixed(2);
     info.appendChild(pr);
+    left.appendChild(info);
 
     var qb = document.createElement("div");
     qb.style.cssText = "display:flex;gap:10px;align-items:center";
-    if (q > 0) {
-      var m = document.createElement("button");
-      m.type = "button"; m.className = "qbtn"; m.textContent = "-";
-      m.onclick = function(){ cart[it.id]--; if(cart[it.id]<=0) delete cart[it.id]; draw(); sum(); };
-      var s = document.createElement("b");
-      s.textContent = q;
-      qb.appendChild(m); qb.appendChild(s);
+    if (it.soldOut) {
+      var stag = document.createElement("span");
+      stag.className = "sold-tag";
+      stag.textContent = "暂时缺货 Sold Out";
+      qb.appendChild(stag);
+    } else {
+      if (q > 0) {
+        var m = document.createElement("button");
+        m.type = "button"; m.className = "qbtn"; m.textContent = "-";
+        m.onclick = function(){ cart[it.id]--; if(cart[it.id]<=0) delete cart[it.id]; draw(); sum(); };
+        var s = document.createElement("b");
+        s.textContent = q;
+        qb.appendChild(m); qb.appendChild(s);
+      }
+      var p = document.createElement("button");
+      p.type = "button"; p.className = "qbtn p"; p.textContent = "+";
+      p.onclick = function(){ cart[it.id] = (cart[it.id]||0) + 1; draw(); sum(); };
+      qb.appendChild(p);
     }
-    var p = document.createElement("button");
-    p.type = "button"; p.className = "qbtn p"; p.textContent = "+";
-    p.onclick = function(){ cart[it.id] = (cart[it.id]||0) + 1; draw(); sum(); };
-    qb.appendChild(p);
-    r.appendChild(info); r.appendChild(qb); b.appendChild(r);
+
+    r.appendChild(left);
+    r.appendChild(qb);
+    b.appendChild(r);
   });
+  sum();
+}
+
+function applyPromo() {
+  var code = document.getElementById("promoIn").value.trim().toUpperCase();
+  var msg = document.getElementById("promoMsg");
+  if (!code) {
+    activePromo = null;
+    msg.textContent = "";
+    sum();
+    return;
+  }
+  var found = STORE.promos.find(function(x){ return x.code.toUpperCase() === code; });
+  if (found) {
+    activePromo = found;
+    msg.style.color = "#16a34a";
+    msg.textContent = "✅ 已使用折扣码【" + found.code + "】，自动扣减 RM " + Number(found.discount).toFixed(2);
+  } else {
+    activePromo = null;
+    msg.style.color = "#ef4444";
+    msg.textContent = "❌ 折扣编号无效或已过期";
+  }
+  sum();
 }
 
 function sum() {
   var s = 0, c = 0;
-  MENU.forEach(function(it){ if(cart[it.id]){ s += it.price * cart[it.id]; c += cart[it.id]; } });
+  STORE.menu.forEach(function(it){ if(cart[it.id]){ s += it.price * cart[it.id]; c += cart[it.id]; } });
+  var disc = activePromo ? Number(activePromo.discount) : 0;
   var btn = document.getElementById("bOrd");
-  if (c === 0) { document.getElementById("sTxt").textContent="未选购商品"; document.getElementById("tAmt").textContent="RM 0.00"; btn.disabled=true; }
-  else if (out) { document.getElementById("sTxt").textContent="超区需联系商家"; document.getElementById("tAmt").textContent="RM "+s.toFixed(2)+"+"; btn.disabled=false; }
-  else if (fee === null) { document.getElementById("sTxt").textContent="已选 "+c+" 件（请选择区域）"; document.getElementById("tAmt").textContent="RM "+s.toFixed(2); btn.disabled=false; }
-  else { document.getElementById("sTxt").textContent="已选 "+c+" 件 (运费 RM "+fee.toFixed(2)+")"; document.getElementById("tAmt").textContent="RM "+(s+fee).toFixed(2); btn.disabled=false; }
+
+  if (c === 0) {
+    document.getElementById("sTxt").textContent = "未选购商品";
+    document.getElementById("tAmt").textContent = "RM 0.00";
+    btn.disabled = true;
+  } else if (out) {
+    document.getElementById("sTxt").textContent = "超区需联系商家";
+    document.getElementById("tAmt").textContent = "RM " + Math.max(0, s - disc).toFixed(2) + "+";
+    btn.disabled = false;
+  } else if (fee === null) {
+    document.getElementById("sTxt").textContent = "已选 " + c + " 件（请选择区域）";
+    document.getElementById("tAmt").textContent = "RM " + Math.max(0, s - disc).toFixed(2);
+    btn.disabled = false;
+  } else {
+    var finalTot = Math.max(0, s + fee - disc);
+    var dStr = disc > 0 ? " | 折扣 -RM " + disc.toFixed(2) : "";
+    document.getElementById("sTxt").textContent = "已选 " + c + " 件 (运费 RM " + fee.toFixed(2) + dStr + ")";
+    document.getElementById("tAmt").textContent = "RM " + finalTot.toFixed(2);
+    btn.disabled = false;
+  }
 }
 
 function setZone() {
@@ -254,60 +450,6 @@ function getGps() {
   var m = document.getElementById("sMsg");
   if (!navigator.geolocation) { alert("不支持定位"); return; }
   m.textContent = "⏳ 定位中...";
-  navigator.geolocation.getCurrentPosition(function(pos) {
-    var la = pos.coords.latitude, ln = pos.coords.longitude;
-    gUrl = "https://maps.google.com/?q=" + la + "," + ln;
-    var R=6371, dLa=(la-1.5400813)*Math.PI/180, dLn=(ln-103.7664153)*Math.PI/180;
-    var a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(1.5400813*Math.PI/180)*Math.cos(la*Math.PI/180)*Math.sin(dLn/2)*Math.sin(dLn/2);
-    var km = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)) * 1.32, sel = document.getElementById("zSel");
-    out = false;
-    if (km <= 6) { fee=0; sel.value="0"; zTxt="GPS约"+km.toFixed(1)+"km(免邮)"; }
-    else if (km <= 14) { fee=5; sel.value="5"; zTxt="GPS约"+km.toFixed(1)+"km(RM5)"; }
-    else if (km <= 24) { fee=10; sel.value="10"; zTxt="GPS约"+km.toFixed(1)+"km(RM10)"; }
-    else if (km <= 38) { fee=15; sel.value="15"; zTxt="GPS约"+km.toFixed(1)+"km(RM15)"; }
-    else { fee=null; out=true; sel.value="out"; zTxt="超区"; }
-    m.textContent = "✅ 定位完成：" + zTxt; sum();
-  }, function(){ m.textContent = "⚠️ 定位失败，请手动选区。"; });
-}
-
-function doOrd() {
-  if (out) { window.open("https://wa.me/601161345943?text=" + encodeURIComponent("您好海王湾冷冻食品，请问古来以外地区可以配送吗？")); return; }
-  if (fee === null) { alert("请先选择配送区域！"); return; }
-  var n=document.getElementById("cN").value.trim(), p=document.getElementById("cP").value.trim(), a=document.getElementById("cA").value.trim(), mm=document.getElementById("cM").value.trim();
-  if (!n || !p || !a) { alert("请填写姓名、电话和地址！"); return; }
-  var s = 0, lines = "";
-  MENU.forEach(function(it){ if(cart[it.id]){ var lt=it.price*cart[it.id]; s+=lt; lines += it.name + " x" + cart[it.id] + " = RM " + lt.toFixed(2) + "\n"; } });
-  var oid = "HWW" + Date.now().toString().slice(-6);
-  var txt = "海王湾冷冻食品 Sea King Bay\nSSM: 202603158705 (003861056-A)\n单号: " + oid + "\n----------------\n" + lines + "----------------\n小计: RM " + s.toFixed(2) + "\n运费: RM " + fee.toFixed(2) + " (" + zTxt + ")\n总额: RM " + (s+fee).toFixed(2) + "\n----------------\n收货人: " + n + " (" + p + ")\n地址: " + a + (gUrl?"\n定位: "+gUrl:"") + (mm?"\n备注: "+mm:"");
-  wa = txt;
-  document.getElementById("rBody").innerText = txt;
-  document.getElementById("rMod").classList.add("on");
-}
-
-function goWa() { window.open("https://wa.me/601161345943?text=" + encodeURIComponent(wa)); }
-
-function drawAdm() {
-  var el = document.getElementById("edList"); el.innerHTML = "";
-  MENU.forEach(function(it, i) {
-    var d = document.createElement("div"); d.style.cssText="display:flex;gap:6px;margin-bottom:6px";
-    var i1 = document.createElement("input"); i1.value=it.name; i1.style.cssText="flex:1;padding:6px;border:1px solid #cbd5e1;border-radius:4px"; i1.onchange=function(){ MENU[i].name=this.value; sv(); };
-    var i2 = document.createElement("input"); i2.type="number"; i2.value=it.price; i2.style.cssText="width:75px;padding:6px;border:1px solid #cbd5e1;border-radius:4px"; i2.onchange=function(){ MENU[i].price=parseFloat(this.value)||0; sv(); };
-    var b = document.createElement("button"); b.textContent="删"; b.style.cssText="background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:4px;cursor:pointer"; b.onclick=function(){ MENU.splice(i,1); sv(); };
-    d.appendChild(i1); d.appendChild(i2); d.appendChild(b); el.appendChild(d);
-  });
-}
-
-function addIt() {
-  var n=document.getElementById("nName").value.trim(), p=parseFloat(document.getElementById("nPrice").value);
-  if (!n || isNaN(p)) { alert("请输入商品名称和价格"); return; }
-  MENU.push({id:Date.now(),name:n,price:p});
-  document.getElementById("nName").value=""; document.getElementById("nPrice").value=""; sv();
-}
-
-function sv() { draw(); drawAdm(); sum(); syncToCloud(); }
-
-if (window.location.search.indexOf("admin=1") !== -1) { openLogin(); }
-loadCloudMenu();
 </script>
 </body>
 </html>
