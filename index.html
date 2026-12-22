@@ -3,44 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>海王湾冷冻食品 Sea King Bay</title>
+<title>海王湾冷冻食品 Sea King Bay - 在线配送点单</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:"Microsoft YaHei",sans-serif}
 body{background:#f1f5f9;color:#1e293b;padding-bottom:90px}
-.hd{background:linear-gradient(135deg,#075985,#0284c7);color:#fff;padding:20px 16px;text-align:center;position:relative}
-.adm-btn{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.25);border:1px solid #fff;color:#fff;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer}
-.logo{width:80px;height:80px;background:#fff;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;padding:8px}
+.hd{background:linear-gradient(135deg,#075985,#0284c7);color:#fff;padding:22px 16px;text-align:center}
+.logo{width:82px;height:82px;background:#fff;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;padding:8px}
 .hd h1{font-size:22px;margin-bottom:2px}
 .en{font-size:13px;color:#fcd34d;font-weight:700;font-style:italic;margin-bottom:4px}
-.sub{font-size:12px;opacity:.9;margin-bottom:4px}
+.sub{font-size:12px;opacity:.92;margin-bottom:4px}
 .wrap{max-width:650px;margin:0 auto;padding:15px}
 .box{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 .adm{display:none;border:2px solid #0284c7;background:#f0f9ff}
 .adm.on{display:block}
 .tit{font-size:16px;font-weight:700;margin-bottom:12px;border-left:4px solid #0369a1;padding-left:10px}
 .row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.row:last-child{border-bottom:none}
 .qbtn{width:32px;height:32px;border-radius:50%;border:1px solid #0369a1;background:#fff;color:#0369a1;font-size:18px;font-weight:700;cursor:pointer}
 .qbtn.p{background:#0369a1;color:#fff}
 .fg{margin-bottom:12px}
 .fg label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
-.fg input,.fg textarea,.fg select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+.fg input,.fg textarea,.fg select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;background:#fff}
 .gps{width:100%;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;padding:11px;border-radius:8px;font-weight:700;cursor:pointer;margin-bottom:10px}
 .st{padding:10px;border-radius:8px;font-size:13px;background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:12px}
-.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;padding:12px 20px;display:flex;justify-content:center}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;padding:12px 20px;display:flex;justify-content:center;z-index:20}
 .bar-in{width:100%;max-width:650px;display:flex;justify-content:space-between;align-items:center}
 .sbtn{background:#0369a1;color:#fff;border:none;padding:12px 26px;border-radius:25px;font-size:15px;font-weight:700;cursor:pointer}
-.sbtn:disabled{background:#cbd5e1}
+.sbtn:disabled{background:#cbd5e1;cursor:not-allowed}
 .mod{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99;padding:16px;align-items:center;justify-content:center}
 .mod.on{display:flex}
-.mbox{background:#fff;width:100%;max-width:450px;border-radius:14px;padding:20px}
+.mbox{background:#fff;width:100%;max-width:440px;border-radius:14px;padding:20px}
 .rcp{border:1px dashed #64748b;padding:15px;border-radius:8px;font-size:13px;line-height:1.7}
 .bwa{width:100%;background:#25D366;color:#fff;border:none;padding:12px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px}
+.bpr{width:100%;background:#0369a1;color:#fff;border:none;padding:11px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;margin-top:8px}
 .bcl{width:100%;background:#e2e8f0;border:none;padding:10px;border-radius:8px;cursor:pointer;margin-top:8px}
+.sync-tag{font-size:12px;color:#16a34a;font-weight:700;margin-bottom:8px}
 </style>
 </head>
 <body>
+
 <div class="hd">
-  <button type="button" class="adm-btn" onclick="openAdm()">⚙️ 商家改菜单</button>
   <div class="logo">
     <svg viewBox="0 0 120 110" width="64" height="60">
       <path d="M46 34 C44 22,36 22,37 15 C38 11,42 12,42 17 C42 20,45 22,48 21 C47 15,49 11,52 12 C55 13,53 19,52 24 C55 23,58 20,59 17 C60 14,63 15,62 19 C60 25,53 28,52 34 Z" fill="#f59e0b"/>
@@ -58,23 +60,30 @@ body{background:#f1f5f9;color:#1e293b;padding-bottom:90px}
   <div class="sub">SSM: 202603158705 (003861056-A)</div>
   <div class="sub" style="font-size:11px">📍 No.22, Jalan Bertam 22, Taman Daya 81100, JB</div>
 </div>
+
 <div class="wrap">
   <div class="box adm" id="admBox">
-    <div class="tit">⚙️ 商家改菜单</div>
+    <div class="tit">⚙️ 商家云端后台（修改后全网顾客实时同步）</div>
+    <div class="sync-tag" id="syncStatus">☁️ 已连接云端数据库</div>
     <div style="display:flex;gap:8px;margin-bottom:10px">
-      <input type="text" id="nName" placeholder="商品名称" style="padding:8px;flex:1">
-      <input type="number" id="nPrice" placeholder="价格RM" style="padding:8px;width:90px">
-      <button type="button" onclick="addIt()" style="background:#16a34a;color:#fff;border:none;padding:8px 14px;border-radius:6px">添加</button>
+      <input type="text" id="nName" placeholder="新商品名称" style="padding:8px;flex:1;border:1px solid #cbd5e1;border-radius:6px">
+      <input type="number" step="0.1" id="nPrice" placeholder="价格RM" style="padding:8px;width:95px;border:1px solid #cbd5e1;border-radius:6px">
+      <button type="button" onclick="addIt()" style="background:#16a34a;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:700;cursor:pointer">+ 添加</button>
     </div>
     <div id="edList"></div>
-    <button type="button" class="bcl" onclick="document.getElementById('admBox').classList.remove('on')">完成收起</button>
+    <button type="button" class="bcl" onclick="logoutAdm()">退出商家模式</button>
   </div>
-  <div class="box"><div class="tit">🥟 选购冷冻食品</div><div id="mBox"></div></div>
+
+  <div class="box">
+    <div class="tit">🥟 选购冷冻食品</div>
+    <div id="mBox"><div style="color:#64748b;font-size:14px;padding:10px 0">⏳ 正在同步最新菜单...</div></div>
+  </div>
+
   <div class="box">
     <div class="tit">🚚 配送与收货信息</div>
-    <button type="button" class="gps" onclick="getGps()">📍 一键定位自动算运费</button>
+    <button type="button" class="gps" onclick="getGps()">📍 一键定位当前位置（自动算距离运费）</button>
     <div class="fg">
-      <label>或选择配送区域 *</label>
+      <label>或手动选择配送区域 *</label>
       <select id="zSel" onchange="setZone()">
         <option value="">-- 请选择配送区域 --</option>
         <option value="0">Taman Daya / Setia Indah / Mount Austin — 免运费 (RM 0)</option>
@@ -84,38 +93,141 @@ body{background:#f1f5f9;color:#1e293b;padding-bottom:90px}
         <option value="out">超出古来范围 — 联系商家</option>
       </select>
     </div>
-    <div class="st" id="sMsg">💡 请定位或选择配送区域。</div>
-    <div class="fg"><label>收货人姓名 *</label><input type="text" id="cN"></div>
-    <div class="fg"><label>联系电话 *</label><input type="tel" id="cP"></div>
-    <div class="fg"><label>详细地址 *</label><textarea id="cA" rows="2"></textarea></div>
-    <div class="fg"><label>备注 (选填)</label><input type="text" id="cM"></div>
+    <div class="st" id="sMsg">💡 请定位或选择配送区域以计算运费。</div>
+    <div class="fg"><label>收货人姓名 *</label><input type="text" id="cN" placeholder="请输入收货人姓名"></div>
+    <div class="fg"><label>联系电话 (WhatsApp) *</label><input type="tel" id="cP" placeholder="例如: 012-3456789"></div>
+    <div class="fg"><label>详细配送地址 *</label><textarea id="cA" rows="2" placeholder="请输入完整门牌号、路名、住宅区"></textarea></div>
+    <div class="fg"><label>订单备注 (选填)</label><input type="text" id="cM" placeholder="例如: 放在门口 / 到了打电话"></div>
   </div>
 </div>
-<div class="bar"><div class="bar-in"><div><div style="font-size:12px;color:#64748b" id="sTxt">未选购商品</div><div style="font-size:22px;font-weight:800;color:#0369a1" id="tAmt">RM 0.00</div></div><button type="button" class="sbtn" id="bOrd" onclick="doOrd()" disabled>生成单据并下单</button></div></div>
-<div class="mod" id="rMod"><div class="mbox"><div class="rcp" id="rBody"></div><button type="button" class="bwa" onclick="goWa()">📲 发送订单到商家 WhatsApp</button><button type="button" class="bcl" onclick="window.print()">🖨️ 打印 / 保存电子单据</button><button type="button" class="bcl" onclick="document.getElementById('rMod').classList.remove('on')">返回修改</button></div></div>
+
+<div class="bar">
+  <div class="bar-in">
+    <div>
+      <div style="font-size:12px;color:#64748b" id="sTxt">未选购商品</div>
+      <div style="font-size:22px;font-weight:800;color:#0369a1" id="tAmt">RM 0.00</div>
+    </div>
+    <button type="button" class="sbtn" id="bOrd" onclick="doOrd()" disabled>生成单据并下单</button>
+  </div>
+</div>
+
+<div class="mod" id="loginMod">
+  <div class="mbox">
+    <div class="tit">🔐 商家后台登录</div>
+    <div class="fg"><label>User ID</label><input type="text" id="uidIn" placeholder="请输入 User ID"></div>
+    <div class="fg"><label>Password</label><input type="password" id="pwdIn" placeholder="请输入 Password"></div>
+    <button type="button" class="bpr" onclick="checkLogin()">确认登录</button>
+    <button type="button" class="bcl" onclick="document.getElementById('loginMod').classList.remove('on')">取消</button>
+  </div>
+</div>
+
+<div class="mod" id="rMod">
+  <div class="mbox">
+    <div class="rcp" id="rBody"></div>
+    <button type="button" class="bwa" onclick="goWa()">📲 1. 发送订单到商家 WhatsApp</button>
+    <button type="button" class="bpr" onclick="window.print()">🖨️ 2. 打印 / 保存电子单据</button>
+    <button type="button" class="bcl" onclick="document.getElementById('rMod').classList.remove('on')">返回修改</button>
+  </div>
+</div>
 <script>
-var MENU = JSON.parse(localStorage.getItem("skb_m")) || [{id:1,name:"冷冻饺子",price:12}];
+var DB_URL = "https://seakingbay-250c0-default-rtdb.asia-southeast1.firebasedatabase.app/menu.json";
+var DEFAULT_MENU = [{id:1, name:"冷冻饺子", price:12}];
+var MENU = [];
 var cart = {}, fee = null, zTxt = "", gUrl = "", out = false, wa = "";
+
+function loadCloudMenu() {
+  fetch(DB_URL)
+    .then(function(res){ return res.json(); })
+    .then(function(data){
+      if (data && Array.isArray(data) && data.length > 0) {
+        MENU = data.filter(function(x){ return x !== null; });
+      } else {
+        MENU = DEFAULT_MENU;
+        syncToCloud();
+      }
+      draw();
+      drawAdm();
+    })
+    .catch(function(){
+      MENU = DEFAULT_MENU;
+      draw();
+      drawAdm();
+    });
+}
+
+function syncToCloud() {
+  var st = document.getElementById("syncStatus");
+  if (st) st.textContent = "⏳ 正在同步到云端...";
+  fetch(DB_URL, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(MENU)
+  })
+  .then(function(){
+    if (st) st.textContent = "✅ 云端同步成功！所有顾客已更新最新菜单";
+  })
+  .catch(function(){
+    if (st) st.textContent = "⚠️ 同步失败，请检查 Firebase Rules 是否设为 true";
+  });
+}
+
+function openLogin() {
+  document.getElementById("uidIn").value = "";
+  document.getElementById("pwdIn").value = "";
+  document.getElementById("loginMod").classList.add("on");
+}
+
+function checkLogin() {
+  var u = document.getElementById("uidIn").value.trim();
+  var p = document.getElementById("pwdIn").value.trim();
+  if (u === "admin" && p === "Skb0703") {
+    document.getElementById("loginMod").classList.remove("on");
+    drawAdm();
+    document.getElementById("admBox").classList.add("on");
+  } else {
+    alert("User ID 或 Password 错误！");
+  }
+}
+
+function logoutAdm() {
+  document.getElementById("admBox").classList.remove("on");
+}
 
 function draw() {
   var b = document.getElementById("mBox");
   b.innerHTML = "";
+  if (MENU.length === 0) {
+    b.innerHTML = "<div style='color:#64748b'>暂无上架商品</div>";
+    return;
+  }
   MENU.forEach(function(it) {
     var q = cart[it.id] || 0;
     var r = document.createElement("div");
     r.className = "row";
-    r.innerHTML = "<div><b>" + it.name + "</b><div style='color:#0369a1;font-weight:700'>RM " + Number(it.price).toFixed(2) + "</div></div>";
+    var info = document.createElement("div");
+    var nm = document.createElement("b");
+    nm.textContent = it.name;
+    var pr = document.createElement("div");
+    pr.style.cssText = "color:#0369a1;font-weight:700;margin-top:3px";
+    pr.textContent = "RM " + Number(it.price).toFixed(2);
+    info.appendChild(nm);
+    info.appendChild(pr);
+
     var qb = document.createElement("div");
-    qb.style.display = "flex"; qb.style.gap = "10px"; qb.style.alignItems = "center";
+    qb.style.cssText = "display:flex;gap:10px;align-items:center";
     if (q > 0) {
-      var m = document.createElement("button"); m.type="button"; m.className="qbtn"; m.textContent="-";
+      var m = document.createElement("button");
+      m.type = "button"; m.className = "qbtn"; m.textContent = "-";
       m.onclick = function(){ cart[it.id]--; if(cart[it.id]<=0) delete cart[it.id]; draw(); sum(); };
-      var s = document.createElement("b"); s.textContent = q;
+      var s = document.createElement("b");
+      s.textContent = q;
       qb.appendChild(m); qb.appendChild(s);
     }
-    var p = document.createElement("button"); p.type="button"; p.className="qbtn p"; p.textContent="+";
-    p.onclick = function(){ cart[it.id]=(cart[it.id]||0)+1; draw(); sum(); };
-    qb.appendChild(p); r.appendChild(qb); b.appendChild(r);
+    var p = document.createElement("button");
+    p.type = "button"; p.className = "qbtn p"; p.textContent = "+";
+    p.onclick = function(){ cart[it.id] = (cart[it.id]||0) + 1; draw(); sum(); };
+    qb.appendChild(p);
+    r.appendChild(info); r.appendChild(qb); b.appendChild(r);
   });
 }
 
@@ -132,7 +244,7 @@ function sum() {
 function setZone() {
   var sel = document.getElementById("zSel"), v = sel.value, m = document.getElementById("sMsg");
   gUrl = ""; out = false;
-  if (v === "") { fee = null; zTxt = ""; m.textContent = "💡 请定位或选择配送区域。"; }
+  if (v === "") { fee = null; zTxt = ""; m.textContent = "💡 请定位或选择配送区域以计算运费。"; }
   else if (v === "out") { fee = null; out = true; zTxt = "超区"; m.textContent = "⚠️ 超出古来范围，请联系商家。"; }
   else { fee = parseFloat(v); zTxt = sel.options[sel.selectedIndex].text; m.textContent = "✅ 已选：" + zTxt; }
   sum();
@@ -174,31 +286,28 @@ function doOrd() {
 
 function goWa() { window.open("https://wa.me/601161345943?text=" + encodeURIComponent(wa)); }
 
-function openAdm() {
-  if (prompt("管理密码(8888):") !== "8888") return;
-  drawAdm(); document.getElementById("admBox").classList.add("on");
-}
-
 function drawAdm() {
   var el = document.getElementById("edList"); el.innerHTML = "";
   MENU.forEach(function(it, i) {
     var d = document.createElement("div"); d.style.cssText="display:flex;gap:6px;margin-bottom:6px";
-    var i1 = document.createElement("input"); i1.value=it.name; i1.style.flex="1"; i1.onchange=function(){ MENU[i].name=this.value; sv(); };
-    var i2 = document.createElement("input"); i2.type="number"; i2.value=it.price; i2.style.width="70px"; i2.onchange=function(){ MENU[i].price=parseFloat(this.value)||0; sv(); };
-    var b = document.createElement("button"); b.textContent="删"; b.onclick=function(){ MENU.splice(i,1); sv(); };
+    var i1 = document.createElement("input"); i1.value=it.name; i1.style.cssText="flex:1;padding:6px;border:1px solid #cbd5e1;border-radius:4px"; i1.onchange=function(){ MENU[i].name=this.value; sv(); };
+    var i2 = document.createElement("input"); i2.type="number"; i2.value=it.price; i2.style.cssText="width:75px;padding:6px;border:1px solid #cbd5e1;border-radius:4px"; i2.onchange=function(){ MENU[i].price=parseFloat(this.value)||0; sv(); };
+    var b = document.createElement("button"); b.textContent="删"; b.style.cssText="background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:4px;cursor:pointer"; b.onclick=function(){ MENU.splice(i,1); sv(); };
     d.appendChild(i1); d.appendChild(i2); d.appendChild(b); el.appendChild(d);
   });
 }
 
 function addIt() {
   var n=document.getElementById("nName").value.trim(), p=parseFloat(document.getElementById("nPrice").value);
-  if (!n || isNaN(p)) return;
+  if (!n || isNaN(p)) { alert("请输入商品名称和价格"); return; }
   MENU.push({id:Date.now(),name:n,price:p});
   document.getElementById("nName").value=""; document.getElementById("nPrice").value=""; sv();
 }
 
-function sv() { localStorage.setItem("skb_m", JSON.stringify(MENU)); draw(); drawAdm(); sum(); }
-draw();
+function sv() { draw(); drawAdm(); sum(); syncToCloud(); }
+
+if (window.location.search.indexOf("admin=1") !== -1) { openLogin(); }
+loadCloudMenu();
 </script>
 </body>
 </html>
