@@ -130,9 +130,73 @@ body{background:#f1f5f9;color:#1e293b;padding-bottom:95px}
   </div>
   <div class="box">
     <div class="tit">🥟 选购冷冻食品（点击图片可放大）</div>
-    <div id="mBox"><div style="color:#64748b;font-size:14px;padding:10px 0">⏳ 正在加载最新菜单...</div></div>
+     <div class="box">
+    <div class="tit">🚚 配送区域、折扣与收货信息</div>
+    <button type="button" class="gps" onclick="getGps()">📍 一键定位当前位置（自动算距离运费）</button>
+    <div class="fg">
+      <label>或手动选择配送区域 *</label>
+      <select id="zSel" onchange="setZone()">
+        <option value="">-- 请选择配送区域 --</option>
+        <option value="0">Taman Daya / Setia Indah / Mount Austin — 免运费 (RM 0)</option>
+        <option value="5">Taman Gaya / Ulu Tiram — 运费 RM 5</option>
+        <option value="10">JB 中区 (市区 / Permas / Skudai) — 运费 RM 10</option>
+        <option value="15">JB 远区 (最远至 Kulai 古来) — 运费 RM 15</option>
+        <option value="out">超出古来范围 — 联系商家</option>
+      </select>
+    </div>
+    <div class="st" id="sMsg">💡 请定位或选择配送区域以计算运费。</div>
+
+    <div class="fg">
+      <label>🎟️ 优惠折扣编号 (Promo Code，选填)</label>
+      <div class="promo-row">
+        <input type="text" id="promoIn" placeholder="输入折扣编号" style="text-transform:uppercase">
+        <button type="button" class="promo-btn" onclick="applyPromo()">使用折扣</button>
+      </div>
+      <div id="promoMsg" style="font-size:12px;margin-top:4px;font-weight:600"></div>
+    </div>
+
+    <div class="fg"><label>收货人姓名 *</label><input type="text" id="cN" placeholder="请输入收货人姓名"></div>
+    <div class="fg"><label>联系电话 (WhatsApp) *</label><input type="tel" id="cP" placeholder="例如: 012-3456789"></div>
+    <div class="fg"><label>详细配送地址 *</label><textarea id="cA" rows="2" placeholder="请输入完整门牌号、路名、住宅区"></textarea></div>
+    <div class="fg"><label>订单备注 (选填)</label><input type="text" id="cM" placeholder="例如: 放在门口 / 到了打电话"></div>
   </div>
-  <div class="box">
+</div>
+
+<div class="bar">
+  <div class="bar-in">
+    <div>
+      <div style="font-size:12px;color:#64748b" id="sTxt">未选购商品</div>
+      <div style="font-size:22px;font-weight:800;color:#0369a1" id="tAmt">RM 0.00</div>
+    </div>
+    <button type="button" class="sbtn" id="bOrd" onclick="doOrd()" disabled>生成单据并下单</button>
+  </div>
+</div>
+
+<div class="mod" id="loginMod">
+  <div class="mbox">
+    <div class="tit">🔐 商家后台登录</div>
+    <div class="fg"><label>User ID</label><input type="text" id="uidIn" placeholder="请输入 User ID"></div>
+    <div class="fg"><label>Password</label><input type="password" id="pwdIn" placeholder="请输入 Password"></div>
+    <button type="button" class="bpr" onclick="checkLogin()">确认登录</button>
+    <button type="button" class="bcl" onclick="document.getElementById('loginMod').classList.remove('on')">取消</button>
+  </div>
+</div>
+
+<div class="mod" id="imgZoomMod" onclick="this.classList.remove('on')">
+  <div style="max-width:92%;max-height:85vh;text-align:center">
+    <img id="zoomImg" src="" style="max-width:100%;max-height:78vh;border-radius:12px;border:3px solid #fff">
+    <div style="color:#fff;font-size:13px;margin-top:8px">点击任意处关闭大图</div>
+  </div>
+</div>
+
+<div class="mod" id="rMod">
+  <div class="mbox">
+    <div class="rcp" id="rBody"></div>
+    <button type="button" class="bwa" onclick="goWa()">📲 1. 发送订单到商家 WhatsApp</button>
+    <button type="button" class="bpr" onclick="window.print()">🖨️ 2. 打印 / 保存电子单据</button>
+    <button type="button" class="bcl" onclick="document.getElementById('rMod').classList.remove('on')">返回修改</button>
+  </div>
+</div>
 <script>
 var DB_URL = "https://seakingbay-250c0-default-rtdb.asia-southeast1.firebasedatabase.app/store.json";
 var DEFAULT_STORE = {
