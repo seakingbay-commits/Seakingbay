@@ -563,7 +563,8 @@ function doOrd() {
     for (var k in cart) {
       if ((k === String(it.id) || k.indexOf(it.id + "_") === 0) && cart[k] > 0) {
         var lt = it.price * cart[k]; s += lt;
-        var flvPart = k.indexOf("") > -1 ? k.split("")[1].trim() : "";
+   var uPos = k.indexOf("_");
+var flvPart = uPos > -1 ? k.slice(uPos).replace(/^_+/, "").trim() : "";
 var flv = flvPart ? "(" + flvPart + ")" : "";
         var biName = (it.name + (it.en ? " " + it.en : "") + flv).trim();
         lines += biName + "*" + cart[k] + "= RM" + lt.toFixed(2) + "\n";
