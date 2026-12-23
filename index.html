@@ -563,7 +563,8 @@ function doOrd() {
     for (var k in cart) {
       if ((k === String(it.id) || k.indexOf(it.id + "_") === 0) && cart[k] > 0) {
         var lt = it.price * cart[k]; s += lt;
-        var flv = k.indexOf("") > -1 ? "(" + k.split("")[1] + ")" : "";
+        var flvPart = k.indexOf("") > -1 ? k.split("")[1].trim() : "";
+var flv = flvPart ? "(" + flvPart + ")" : "";
         var biName = (it.name + (it.en ? " " + it.en : "") + flv).trim();
         lines += biName + "*" + cart[k] + "= RM" + lt.toFixed(2) + "\n";
         itemsArr.push({ cn: it.name + flv, en: it.en || "", qty: cart[k], price: it.price, total: lt });
@@ -624,7 +625,7 @@ function sendTgOrder(callback) {
     if (callback) callback();
     return;
   }
-  var botToken = "9025955985:AAHPOKQiC1yR_cWj-tN3ZfBWoFOQ3Sj5vhw";
+  var botToken = "9025955985:AAHPOKqiC1yR_cWj-tN3ZfBWoFOQ3Sj5vhw";
   var chatId = "9247868220";
   var merchantText = lastOrd ? lastOrd.txtMerchant : (document.getElementById("rBody").innerText || "");
   var customerText = lastOrd ? lastOrd.txtCustomer : merchantText;
