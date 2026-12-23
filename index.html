@@ -640,12 +640,29 @@ function sendTgOrder(callback) {
 
   var uTg = new URL(P_HTTPS + "api.telegram.org");
   uTg.pathname = "/bot" + botToken + "/sendMessage";
-  uTg.searchParams.set("chat_id", chatId);
-  uTg.searchParams.set("text", tgText);
 
-  fetch(uTg.href, { mode: "no-cors", keepalive: true }).finally(function() {
-    if (lastOrd) lastOrd.submitted = true;
-    if (callback) callback();
+  var formData = new URLSearchParams();
+  formData.append("chat_id", chatId);
+  formData.append("text", tgText);
+
+  fetch(uTg.href, {
+    method: "POST",
+    body: formData
+  }).then(function(res) {
+    return res.json();
+  }).then(function(data) {
+    if (data && data.ok) {
+      if (lastOrd) lastOrd.submitted = true;
+      if (callback) callback();
+    } else {
+      alert("❌ Telegram 拒收通知，原因：" + (data ? data.description : "未知错误"));
+      var btn = document.getElementById("btnSubmitAll");
+      if (btn) { btn.disabled = false; btn.textContent = "✅ 确认提交订单并保存电子收据"; }
+    }
+  }).catch(function(err) {
+    alert("❌ 网络请求 Telegram 失败：" + err.message);
+    var btn = document.getElementById("btnSubmitAll");
+    if (btn) { btn.disabled = false; btn.textContent = "✅ 确认提交订单并保存电子收据"; }
   });
 }
 
@@ -839,10 +856,16 @@ function saveReceipt() {
       if (btn) { btn.disabled = false; btn.textContent = "✅ 确认提交订单并保存电子收据"; }
     }
 
-    var img = new Image();
-    img.onload = function() { renderBody(img); };
-    img.onerror = function() { renderBody(null); };
-    img.src = "logo.png?t=" + Date.now();
+ var logoFiles = ["logo.png", "Logo.png", "logo.PNG", "logo.jpg", "Logo.jpg", "logo.jpeg"];
+    var tryIdx = 0;
+    function tryLoadLogo() {
+      if (tryIdx >= logoFiles.length) { renderBody(null); return; }
+      var img = new Image();
+      img.onload = function() { renderBody(img); };
+      img.onerror = function() { tryIdx++; tryLoadLogo(); };
+      img.src = logoFiles[tryIdx] + "?t=" + Date.now();
+    }
+    tryLoadLogo();   
   });
 }
 
