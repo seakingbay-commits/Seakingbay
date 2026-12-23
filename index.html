@@ -377,7 +377,7 @@ function draw() {
   b.innerHTML = "";
   if (STORE.menu.length === 0) { b.innerHTML = "<div style='color:#64748b'>暂无上架商品</div>"; return; }
   STORE.menu.forEach(function(it) {
-   var flvs = it.flavors ? it.flavors.split(/[,，]/).map(function(x){ return x.trim(); }).filter(Boolean) : [];
+  var flvs = it.flavors ? it.flavors.split(/[,，/／]/).map(function(x){ return x.trim(); }).filter(Boolean) : [];
     if (it.soldout) {
       for (var k in cart) { if (k === String(it.id) || k.indexOf(it.id + "_") === 0) delete cart[k]; }
     }
