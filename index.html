@@ -171,7 +171,14 @@ body{background:#f1f5f9;color:#1e293b;padding-bottom:95px}
     </div>
     <div class="fg"><label>收货人姓名 *</label><input type="text" id="cN" placeholder="请输入收货人姓名"></div>
     <div class="fg"><label>联系电话 (WhatsApp) *</label><input type="tel" id="cP" placeholder="例如: 012-3456789"></div>
-    <div class="fg"><label>详细配送地址 *</label><textarea id="cA" rows="2" placeholder="请输入完整门牌号、路名、住宅区"></textarea></div>
+    <div class="fg"><label>地址1 (门牌/单元) *</label><input type="text" id="cA1" placeholder="例如: No. 22 / Unit 05-12"></div>
+<div class="fg"><label>地址2 (路名 Jalan) *</label><input type="text" id="cA2" placeholder="例如: Jalan Bertam 22"></div>
+<div class="fg"><label>地址3 (住宅区 Taman)</label><input type="text" id="cA3" placeholder="例如: Taman Daya"></div>
+<div style="display:flex;gap:8px;">
+  <div class="fg" style="flex:1;"><label>Postcode *</label><input type="tel" id="cPost" maxlength="5" oninput="autoPost()" placeholder="例如: 81100"></div>
+  <div class="fg" style="flex:1;"><label>县 (自动生成) *</label><input type="text" id="cDist" placeholder="输入邮编自动填"></div>
+  <div class="fg" style="flex:1;"><label>州 (自动生成) *</label><input type="text" id="cState" placeholder="输入邮编自动填"></div>
+</div>
     <div class="fg"><label>订单备注 (选填)</label><input type="text" id="cM" placeholder="例如: 放在门口 / 到了打电话"></div>
   </div>
 </div>
@@ -182,7 +189,7 @@ body{background:#f1f5f9;color:#1e293b;padding-bottom:95px}
       <div style="font-size:12px;color:#64748b" id="sTxt">未选购商品</div>
       <div style="font-size:22px;font-weight:800;color:#0369a1" id="tAmt">RM 0.00</div>
     </div>
-    <button type="button" class="sbtn" id="bOrd" onclick="doOrd()" disabled>生成单据并下单</button>
+    <button type="button" class="sbtn" id="bOrd" onclick="doOrd()" disabled>确认下单</button>
   </div>
 </div>
 
@@ -490,15 +497,37 @@ function setZone() {
   sum();
 }
 
+function autoPost() {
+  var pc = document.getElementById("cPost").value.trim();
+  var dEl = document.getElementById("cDist"), sEl = document.getElementById("cState");
+  if (pc.length < 5) return;
+  var p = parseInt(pc, 10);
+  if (pc === "81000" || pc === "81400") { dEl.value = "Kulai"; sEl.value = "Johor"; }
+  else if (pc === "81300" || pc === "81310") { dEl.value = "Skudai / Johor Bahru"; sEl.value = "Johor"; }
+  else if (pc === "81550" || pc === "81560") { dEl.value = "Gelang Patah / Iskandar Puteri"; sEl.value = "Johor"; }
+  else if (pc === "81700" || pc === "81750") { dEl.value = "Pasir Gudang / Masai"; sEl.value = "Johor"; }
+  else if (pc === "81800") { dEl.value = "Ulu Tiram"; sEl.value = "Johor"; }
+  else if (p >= 79000 && p <= 81999) { dEl.value = "Johor Bahru"; sEl.value = "Johor"; }
+  else if (p >= 82000 && p <= 82999) { dEl.value = "Pontian"; sEl.value = "Johor"; }
+  else if (p >= 83000 && p <= 83999) { dEl.value = "Batu Pahat"; sEl.value = "Johor"; }
+  else if (p >= 84000 && p <= 84999) { dEl.value = "Muar / Tangkak"; sEl.value = "Johor"; }
+  else if (p >= 85000 && p <= 85999) { dEl.value = "Segamat"; sEl.value = "Johor"; }
+  else if (p >= 86000 && p <= 86999) { dEl.value = "Kluang / Mersing"; sEl.value = "Johor"; }
+  else if (p >= 50000 && p <= 60000) { dEl.value = "Kuala Lumpur"; sEl.value = "WP Kuala Lumpur"; }
+  else if (p >= 40000 && p <= 48999) { dEl.value = "Selangor"; sEl.value = "Selangor"; }
+  else if (p >= 75000 && p <= 78999) { dEl.value = "Melaka"; sEl.value = "Melaka"; }
+  else if (p >= 70000 && p <= 73999) { dEl.value = "Seremban"; sEl.value = "Negeri Sembilan"; }
+}
+
 function getGps() {
   var m = document.getElementById("sMsg");
-  if (!navigator.geolocation) { alert("不支持定位"); return; }
-  m.textContent = "⏳ 定位中...";
+  if (!navigator.geolocation) { alert("当前浏览器不支持定位，请用 Safari 或 Chrome 打开"); return; }
+  m.textContent = "⏳ 正在获取GPS定位（请允许位置权限）...";
   navigator.geolocation.getCurrentPosition(function(pos) {
     var la = pos.coords.latitude, ln = pos.coords.longitude;
-    gUrl = P_HTTPS + "maps.google.com/?q=" + la + "," + ln;
-    var R=6371, dLa=(la-1.5400813)*Math.PI/180, dLn=(ln-103.7664153)*Math.PI/180;
-    var a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(1.5400813*Math.PI/180)*Math.cos(la*Math.PI/180)*Math.sin(dLn/2)*Math.sin(dLn/2);
+    gUrl = P_HTTPS + "https://google.com" + la + "," + ln;
+    var R=6371, dla=(la-1.5400813)*Math.PI/180, dln=(ln-103.7664153)*Math.PI/180;
+    var a=Math.sin(dla/2)*Math.sin(dla/2)+Math.cos(1.5400813*Math.PI/180)*Math.cos(la*Math.PI/180)*Math.sin(dln/2)*Math.sin(dln/2);
     var km = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)) * 1.32, sel = document.getElementById("zSel");
     out = false;
     if (km <= 6) { fee=0; sel.value="0"; zTxt="GPS约"+km.toFixed(1)+"km(免邮)"; }
@@ -507,30 +536,67 @@ function getGps() {
     else if (km <= 38) { fee=15; sel.value="15"; zTxt="GPS约"+km.toFixed(1)+"km(RM15)"; }
     else { fee=null; out=true; sel.value="out"; zTxt="超区"; }
     m.textContent = "✅ 定位完成：" + zTxt; sum();
-  }, function(){ m.textContent = "⚠️ 定位失败，请手动选区。"; });
+  }, function(err) {
+    var tip = "定位失败，请手动选区。";
+    if (err.code === 1) tip = "定位权限被拒！若在微信/WhatsApp内请点右上角用 Safari/Chrome 打开，或手动选区。";
+    else if (err.code === 3) tip = "获取GPS信号超时，请移步窗边或手动选区。";
+    m.textContent = "⚠️ " + tip;
+  }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
 }
 
-function doOrd() { 
+function doOrd() {
   if (out) { window.open(P_HTTPS + "wa.me/601161345943?text=" + encodeURIComponent("您好海王湾冷冻食品，请问古来以外地区可以配送吗？")); return; }
   if (fee === null) { alert("请先选择配送区域！"); return; }
-  var n=document.getElementById("cN").value.trim(), p=document.getElementById("cP").value.trim(), a=document.getElementById("cA").value.trim(), mm=document.getElementById("cM").value.trim();
-  if (!n || !p || !a) { alert("请填写姓名、电话和地址！"); return; }
+  var n = document.getElementById("cN").value.trim(),
+      p = document.getElementById("cP").value.trim(),
+      a1 = document.getElementById("cA1").value.trim(),
+      a2 = document.getElementById("cA2").value.trim(),
+      a3 = document.getElementById("cA3").value.trim(),
+      pc = document.getElementById("cPost").value.trim(),
+      dt = document.getElementById("cDist").value.trim(),
+      st = document.getElementById("cState").value.trim(),
+      mm = document.getElementById("cM").value.trim();
+  if (!n || !p || !a1 || !a2 || !pc || !dt || !st) { alert("请完整填写姓名、电话、地址1、地址2、Postcode、县和州！"); return; }
+
   var s = 0, lines = "";
-STORE.menu.forEach(function(it){
-  for(var k in cart){
-    if((k === String(it.id) || k.indexOf(it.id + "_") === 0) && cart[k] > 0){
-      var lt = it.price * cart[k]; s += lt;
-      var flv = k.indexOf("") > -1 ? " [" + k.split("")[1] + "]" : "";
-      var fullName = it.name + flv + (it.en ? " (" + it.en + ")" : "");
-      lines += "• " + fullName + " X" + cart[k] + " = RM " + lt.toFixed(2) + "\n";
+  STORE.menu.forEach(function(it) {
+    for (var k in cart) {
+      if ((k === String(it.id) || k.indexOf(it.id + "_") === 0) && cart[k] > 0) {
+        var lt = it.price * cart[k]; s += lt;
+        var flv = k.indexOf("") > -1 ? "(" + k.split("")[1] + ")" : "";
+        var fullName = it.name + flv;
+        lines += fullName + "*" + cart[k] + "= RM" + lt.toFixed(2) + "\n";
+      }
     }
-  }
-});
+  });
+
   var disc = activePromo ? Number(activePromo.discount) : 0;
   var finalTot = Math.max(0, s + fee - disc);
-  var oid = "HWW" + Date.now().toString().slice(-6);
-  var discLine = disc > 0 ? "\n折扣编号 (" + activePromo.code + "): -RM " + disc.toFixed(2) : "";
-  var txt = "海王湾冷冻食品 Sea King Bay\nSSM: 202603158705 (003861056-A)\n单号: " + oid + "\n----------------\n" + lines + "----------------\n商品小计: RM " + s.toFixed(2) + "\n配送运费: RM " + fee.toFixed(2) + " (" + zTxt + ")" + discLine + "\n应付总额: RM " + finalTot.toFixed(2) + "\n----------------\n收货人: " + n + " (" + p + ")\n地址: " + a + (gUrl?"\n定位: "+gUrl:"") + (mm?"\n备注: "+mm:"");
+  var now = new Date();
+  var pad = function(v) { return v < 10 ? "0" + v : v; };
+  var dStr = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
+  var ordNo = "Order" + String(now.getTime()).slice(-4);
+  var skbNo = "SKB" + String(Math.floor(1000 + Math.random() * 9000));
+  var fullAddr = [a1, a2, a3, pc, dt, st].filter(Boolean).join(", ");
+  var promoCode = activePromo ? activePromo.code : "-";
+
+  var txt = "海王湾冷冻食品 Sea King Bay Frozen Food\n" +
+            "ORDER LIST\n\n" +
+            "订单号：#" + ordNo + "\n" +
+            "收据号：" + skbNo + "\n" +
+            "订单日期/时间：" + dStr + "\n" +
+            "———顾客资料———————\n" +
+            "收货人名字：" + n + "\n" +
+            "联系号码：" + p + "\n" +
+            "地址：" + fullAddr + (gUrl ? "\n定位：" + gUrl : "") + (mm ? "\n备注：" + mm : "") + "\n" +
+            "——————order订单———————\n" +
+            lines + "\n" +
+            "小计=RM" + s.toFixed(2) + "\n" +
+            "运费=RM" + fee.toFixed(2) + "\n" +
+            "折扣编号=" + promoCode + "\n" +
+            "折扣=RM" + disc.toFixed(2) + "\n" +
+            "总额=RM" + finalTot.toFixed(2);
+
   wa = txt;
   document.getElementById("rBody").innerText = txt;
   document.getElementById("rMod").classList.add("on");
