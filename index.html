@@ -126,6 +126,7 @@ body{background:#f1f5f9;color:#1e293b;padding-bottom:95px}
         <input type="text" id="nEn" placeholder="English Name (e.g. Dumplings)">
         <input type="text" id="nSpec" placeholder="重量/数量（如：500g / 约20粒）">
         <input type="number" step="0.1" id="nPrice" placeholder="价格 RM（如：12）">
+<input type="text" id="nFlav" placeholder="口味选项，(如: 原味,辣味 / 无则留空)">
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center">
         <div style="display:flex;align-items:center;gap:8px">
@@ -376,10 +377,16 @@ function draw() {
   b.innerHTML = "";
   if (STORE.menu.length === 0) { b.innerHTML = "<div style='color:#64748b'>暂无上架商品</div>"; return; }
   STORE.menu.forEach(function(it) {
-    if (it.soldOut && cart.hasOwnProperty(it.id)) delete cart[it.id];
-    var q = cart.hasOwnProperty(it.id) ? cart[it.id] : 0;
+   var flvs = it.flavors ? it.flavors.split(/[,，]/).map(function(x){ return x.trim(); }).filter(Boolean) : [];
+    if (it.soldout) {
+      for (var k in cart) { if (k === String(it.id) || k.indexOf(it.id + "_") === 0) delete cart[k]; }
+    }
+    var curFlv = flvs.length ? (window["selFlv_" + it.id] && flvs.indexOf(window["selFlv_" + it.id]) > -1 ? window["selFlv_" + it.id] : flvs[0]) : "";
+    var cKey = flvs.length ? (it.id + "_" + curFlv) : String(it.id);
+    var q = cart.hasOwnProperty(cKey) ? cart[cKey] : 0;
+
     var r = document.createElement("div");
-    r.className = "row" + (it.soldOut ? " soldout" : "");
+    r.className = "row" + (it.soldout ? " soldout" : "");
     var left = document.createElement("div");
     left.className = "item-l";
     if (it.img) {
@@ -398,24 +405,47 @@ function draw() {
     if (it.en) { var en = document.createElement("div"); en.className = "p-en"; en.textContent = it.en; info.appendChild(en); }
     if (it.spec) { var sp = document.createElement("div"); sp.className = "p-spec"; sp.textContent = "📦 " + it.spec; info.appendChild(sp); }
     var pr = document.createElement("div"); pr.style.cssText = "color:#0369a1;font-weight:700;margin-top:5px;font-size:15px"; pr.textContent = "RM " + Number(it.price).toFixed(2);
-    info.appendChild(pr); left.appendChild(info);
+    info.appendChild(pr);
+
+    if (flvs.length && !it.soldout) {
+      var fsel = document.createElement("select");
+      fsel.style.cssText = "margin-top:6px;padding:4px 8px;border-radius:6px;border:1px solid #cbd5e1;font-size:13px;background:#f8fafc;color:#0f172a;";
+      flvs.forEach(function(f){
+        var opt = document.createElement("option");
+        opt.value = f; opt.textContent = "口味: " + f;
+        if (f === curFlv) opt.selected = true;
+        fsel.appendChild(opt);
+      });
+      fsel.onchange = function(){ window["selFlv_" + it.id] = this.value; draw(); };
+      info.appendChild(fsel);
+
+      var picked = [];
+      flvs.forEach(function(f){ var fq = cart[it.id + "_" + f]; if (fq > 0) picked.push(f + " x" + fq); });
+      if (picked.length) {
+        var ptag = document.createElement("div");
+        ptag.style.cssText = "font-size:12px;color:#16a34a;margin-top:4px;font-weight:600;";
+        ptag.textContent = "已选: " + picked.join("，");
+        info.appendChild(ptag);
+      }
+    }
+
+    left.appendChild(info);
     var qb = document.createElement("div"); qb.style.cssText = "display:flex;gap:10px;align-items:center";
-    if (it.soldOut) {
+    if (it.soldout) {
       var stag = document.createElement("span"); stag.className = "sold-tag"; stag.textContent = "暂时缺货 Sold Out";
       qb.appendChild(stag);
     } else {
       if (q > 0) {
         var m = document.createElement("button"); m.type = "button"; m.className = "qbtn"; m.textContent = "-";
-        m.onclick = function(){ cart[it.id]--; if(cart[it.id]<=0) delete cart[it.id]; draw(); sum(); };
+        m.onclick = (function(key){ return function(){ cart[key]--; if(cart[key]<=0) delete cart[key]; draw(); sum(); }; })(cKey);
         var s = document.createElement("b"); s.textContent = q;
         qb.appendChild(m); qb.appendChild(s);
       }
       var p = document.createElement("button"); p.type = "button"; p.className = "qbtn p"; p.textContent = "+";
-      p.onclick = function(){ cart[it.id] = (cart[it.id]||0) + 1; draw(); sum(); };
+      p.onclick = (function(key){ return function(){ cart[key] = (cart[key]||0) + 1; draw(); sum(); }; })(cKey);
       qb.appendChild(p);
     }
-    r.appendChild(left); r.appendChild(qb); b.appendChild(r);
-  });
+    r.appendChild(left); r.appendChild(qb); b.appendChild(r);  });
   sum();
 }
 
@@ -436,7 +466,7 @@ function applyPromo() {
 
 function sum() {
   var s = 0, c = 0;
-  STORE.menu.forEach(function(it){ if(cart[it.id]){ s += it.price * cart[it.id]; c += cart[it.id]; } });
+  STORE.menu.forEach(function(it){ for(var k in cart){ if(k === String(it.id) || k.indexOf(it.id + "_") === 0){ if(cart[k]>0){ s += it.price * cart[k]; c += cart[k]; } } } });
   var disc = activePromo ? Number(activePromo.discount) : 0;
   var btn = document.getElementById("bOrd");
   if (c === 0) { document.getElementById("sTxt").textContent = "未选购商品"; document.getElementById("tAmt").textContent = "RM 0.00"; btn.disabled = true; }
@@ -486,13 +516,16 @@ function doOrd() {
   var n=document.getElementById("cN").value.trim(), p=document.getElementById("cP").value.trim(), a=document.getElementById("cA").value.trim(), mm=document.getElementById("cM").value.trim();
   if (!n || !p || !a) { alert("请填写姓名、电话和地址！"); return; }
   var s = 0, lines = "";
-  STORE.menu.forEach(function(it){
-    if(cart[it.id]){
-      var lt = it.price * cart[it.id]; s += lt;
-      var fullName = it.name + (it.en ? " (" + it.en + ")" : "");
-      lines += "• " + fullName + " x" + cart[it.id] + " = RM " + lt.toFixed(2) + "\n";
+STORE.menu.forEach(function(it){
+  for(var k in cart){
+    if((k === String(it.id) || k.indexOf(it.id + "_") === 0) && cart[k] > 0){
+      var lt = it.price * cart[k]; s += lt;
+      var flv = k.indexOf("") > -1 ? " [" + k.split("")[1] + "]" : "";
+      var fullName = it.name + flv + (it.en ? " (" + it.en + ")" : "");
+      lines += "• " + fullName + " X" + cart[k] + " = RM " + lt.toFixed(2) + "\n";
     }
-  });
+  }
+});
   var disc = activePromo ? Number(activePromo.discount) : 0;
   var finalTot = Math.max(0, s + fee - disc);
   var oid = "HWW" + Date.now().toString().slice(-6);
@@ -543,7 +576,8 @@ function drawAdm() {
     var iEn = document.createElement("input"); iEn.value = it.en || ""; iEn.placeholder = "英文名称 English"; iEn.onchange = function(){ STORE.menu.at(i).en = this.value; sv(); };
         var iSpec = document.createElement("input"); iSpec.value = it.spec || ""; iSpec.placeholder = "重量/数量规格"; iSpec.onchange = function(){ STORE.menu.at(i).spec = this.value; sv(); };
     var i2 = document.createElement("input"); i2.type = "number"; i2.step = "0.1"; i2.value = it.price; i2.placeholder = "价格 RM"; i2.onchange = function(){ STORE.menu.at(i).price = parseFloat(this.value)||0; sv(); };
-    g.appendChild(i1); g.appendChild(iEn); g.appendChild(iSpec); g.appendChild(i2);
+var iFlav = document.createElement("input"); iFlav.value = it.flavors || ""; iFlav.placeholder = "口味(逗号隔开)"; iFlav.onchange = function(){ STORE.menu.at(i).flavors = this.value; sv(); };
+g.appendChild(i1); g.appendChild(iEn); g.appendChild(iSpec); g.appendChild(i2); g.appendChild(iFlav);
     var bot = document.createElement("div"); bot.style.cssText = "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px";
     var imgWrap = document.createElement("div"); imgWrap.style.cssText = "display:flex;align-items:center;gap:6px";
     if (it.img) { var th = document.createElement("img"); th.className = "thumb"; th.src = it.img; imgWrap.appendChild(th); }
@@ -564,12 +598,12 @@ function drawAdm() {
     card.appendChild(g); card.appendChild(bot); el.appendChild(card);
   });
 }
-
 function addIt() {
-  var n = document.getElementById("nName").value.trim(), en = document.getElementById("nEn").value.trim(), sp = document.getElementById("nSpec").value.trim(), p = parseFloat(document.getElementById("nPrice").value);
+  var n = document.getElementById("nName").value.trim(), en = document.getElementById("nEn").value.trim(), sp = document.getElementById("nSpec").value.trim(), fl = document.getElementById("nFlav").value.trim(), p = parseFloat(document.getElementById("nPrice").value);
   if (!n || isNaN(p)) { alert("请至少输入商品中文名称和价格！"); return; }
-  STORE.menu.push({ id: Date.now(), name: n, en: en, spec: sp, price: p, img: tempNewImg, soldOut: false });
-  document.getElementById("nName").value = ""; document.getElementById("nEn").value = ""; document.getElementById("nSpec").value = ""; document.getElementById("nPrice").value = ""; document.getElementById("nPhoto").value = "";
+  STORE.menu.push({ id: Date.now(), name: n, en: en, spec: sp, flavors: fl, price: p, img: tempNewImg, soldout: false });
+  document.getElementById("nName").value = ""; document.getElementById("nEn").value = ""; document.getElementById("nSpec").value = ""; document.getElementById("nFlav").value = ""; document.getElementById("nPrice").value = "";
+ document.getElementById("nPhoto").value = "";
   tempNewImg = ""; var prev = document.getElementById("newPreview"); prev.src = ""; prev.style.display = "none"; sv();
 }
 
