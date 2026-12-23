@@ -213,8 +213,7 @@ body{background:#f1f5f9;color:#1e293b;padding-bottom:95px}
 <div class="mod" id="rMod">
   <div class="mbox">
     <div class="rcp" id="rBody"></div>
-    <button type="button" class="bwa" onclick="goWa()">📲 1. 确认提交订单</button>
-    <button type="button" class="bpr" onclick="saveReceipt()">🖨️ 2.保存电子单据</button>
+  <button type="button" class="bwa" id="btnSubmitAll" onclick="saveReceipt()">✅ 确认提交订单并保存电子收据</button>
     <button type="button" class="bcl" onclick="document.getElementById('rMod').classList.remove('on')">返回修改</button>
   </div>
 </div>
@@ -565,9 +564,9 @@ function doOrd() {
       if ((k === String(it.id) || k.indexOf(it.id + "_") === 0) && cart[k] > 0) {
         var lt = it.price * cart[k]; s += lt;
         var flv = k.indexOf("") > -1 ? "(" + k.split("")[1] + ")" : "";
-        var fullName = it.name + flv;
-        lines += fullName + "*" + cart[k] + "= RM" + lt.toFixed(2) + "\n";
-        itemsArr.push({ name: fullName, qty: cart[k], price: it.price, total: lt });
+        var biName = (it.name + (it.en ? " " + it.en : "") + flv).trim();
+        lines += biName + "*" + cart[k] + "= RM" + lt.toFixed(2) + "\n";
+        itemsArr.push({ cn: it.name + flv, en: it.en || "", qty: cart[k], price: it.price, total: lt });
       }
     }
   });
@@ -579,7 +578,11 @@ function doOrd() {
   var dStr = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
   var ordNo = "#Order" + String(now.getTime()).slice(-4);
   var skbNo = "SKB" + String(Math.floor(1000 + Math.random() * 9000));
-  var fullAddr = [a1, a2, a3, pc, dt, st].filter(Boolean).join(", ");
+
+  var addrLine1 = [a1, a2].filter(Boolean).join(", ");
+  var addrLine2 = a3;
+  var addrLine3 = [pc, dt, st].filter(Boolean).join(", ");
+  var fullAddr = [addrLine1, addrLine2, addrLine3].filter(Boolean).join(", ");
   var promoCode = activePromo ? activePromo.code : "-";
 
   var header = "海王湾冷冻食品 Sea King Bay Frozen Food\nORDER LIST\n\n" +
@@ -604,7 +607,9 @@ function doOrd() {
 
   lastOrd = {
     ordNo: ordNo, skbNo: skbNo, dStr: dStr,
-    name: n, phone: p, addr: fullAddr, memo: mm,
+    name: n, phone: p,
+    addr1: addrLine1, addr2: addrLine2, addr3: addrLine3,
+    addr: fullAddr, memo: mm,
     items: itemsArr, sub: s, fee: fee, promo: promoCode, disc: disc, total: finalTot,
     txtCustomer: txtForCustomer, txtMerchant: txtForMerchant, submitted: false
   };
@@ -614,9 +619,9 @@ function doOrd() {
   document.getElementById("rMod").classList.add("on");
 }
 
-function goWa(isAutoSave) {
+function sendTgOrder(callback) {
   if (lastOrd && lastOrd.submitted) {
-    if (!isAutoSave) alert("✅ 订单之前已成功提交过了！");
+    if (callback) callback();
     return;
   }
   var botToken = "9025955985:AAHPOKQiC1yR_cWj-tN3ZfBWoFOQ3Sj5vhw";
@@ -625,206 +630,220 @@ function goWa(isAutoSave) {
   var customerText = lastOrd ? lastOrd.txtCustomer : merchantText;
   var rawPhone = document.getElementById("cP").value.replace(/\D/g, "");
   if (rawPhone.indexOf("0") === 0) rawPhone = "6" + rawPhone;
-var uWa = new URL(P_HTTPS + "wa.me"); uWa.pathname = "/" + rawPhone; uWa.searchParams.set("text", "您好，这是您在【海王湾冷冻食品 Sea King Bay】的订单确认单：\n\n" + customerText); var waReply = uWa.href;
+
+  var uWa = new URL(P_HTTPS + "wa.me");
+  uWa.pathname = "/" + rawPhone;
+  uWa.searchParams.set("text", "您好，这是您在【海王湾冷冻食品 Sea King Bay】的订单确认单：\n\n" + customerText);
+  var waReply = uWa.href;
+
   var tgText = "🚨 【新订单提醒】\n\n" + merchantText + "\n\n👉 点击直接WhatsApp转发确认单给顾客：\n" + waReply;
 
-  var btn = document.querySelector("#rMod button[onclick*='goWa']");
-  if (btn) { btn.disabled = true; btn.textContent = "正在发送订单..."; }
+  var uTg = new URL(P_HTTPS + "api.telegram.org");
+  uTg.pathname = "/bot" + botToken + "/sendMessage";
+  uTg.searchParams.set("chat_id", chatId);
+  uTg.searchParams.set("text", tgText);
 
-var uTg = new URL(P_HTTPS + "api.telegram.org"); uTg.pathname = "/bot" + botToken + "/sendMessage"; uTg.searchParams.set("chat_id", chatId); uTg.searchParams.set("text", tgText); var url = uTg.href;
-  fetch(url, { mode: "no-cors" }).then(function() {
+  fetch(uTg.href, { mode: "no-cors", keepalive: true }).finally(function() {
     if (lastOrd) lastOrd.submitted = true;
-    alert(isAutoSave ? "✅ 电子单据图片已保存下载，同时订单已自动提交给商家！" : "✅ 订单已成功提交！商家已收到您的订单，稍后将通过 WhatsApp 与您联系确认。");
-    cart = {}; draw(); sum();
-    document.getElementById("rMod").classList.remove("on");
-  }).catch(function(err) {
-    alert("❌ 发送失败：" + err.message);
-  }).finally(function() {
-    if (btn) { btn.disabled = false; btn.textContent = "✅ 1. 确认提交订单"; }
+    if (callback) callback();
   });
 }
 
 function saveReceipt() {
   if (!lastOrd) { alert("请先生成订单！"); return; }
-  var d = lastOrd;
-  var canvas = document.createElement("canvas");
-  var W = 1000;
-  var rowH = 54;
-  var H = Math.max(1280, 760 + d.items.length * rowH + 380);
-  canvas.width = W;
-  canvas.height = H;
-  var ctx = canvas.getContext("2d");
+  var btn = document.getElementById("btnSubmitAll");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 正在提交订单并生成单据..."; }
 
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, W, H);
+  sendTgOrder(function() {
+    var d = lastOrd;
+    var canvas = document.createElement("canvas");
+    var W = 1000;
+    var rowH = 68;
+    var H = Math.max(1340, 790 + d.items.length * rowH + 400);
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext("2d");
 
-  function wrapText(text, x, y, maxW, lineH) {
-    var words = text.split(""), line = "", curY = y;
-    for (var i = 0; i < words.length; i++) {
-      var test = line + words[i];
-      if (ctx.measureText(test).width > maxW && i > 0) {
-        ctx.fillText(line, x, curY);
-        line = words[i];
-        curY += lineH;
-      } else {
-        line = test;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+
+    function renderBody(logoImg) {
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "bold 24px Arial, sans-serif";
+      ctx.fillText("SEA KING BAY FROZEN FOOD", 60, 80);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "18px Arial, sans-serif";
+      ctx.fillText("公司 ID: 202603158705(003861056-A)", 60, 112);
+      ctx.fillText("NO,22,JALAN BERTAM 22, TAMAN DAYA", 60, 138);
+      ctx.fillText("81100, JOHOR BAHRU, Johor", 60, 164);
+      ctx.fillText("01161345943", 60, 190);
+      ctx.fillText("seakingbay@gmail.com", 60, 216);
+
+      if (logoImg) {
+        var lw = 210;
+        var lh = (logoImg.height / logoImg.width) * lw;
+        ctx.drawImage(logoImg, W - 60 - lw, 48, lw, lh);
       }
-    }
-    ctx.fillText(line, x, curY);
-    return curY + lineH;
-  }
 
-  function renderBody(logoImg) {
-    ctx.fillStyle = "#1e293b";
-    ctx.font = "bold 24px Arial, sans-serif";
-    ctx.fillText("SEA KING BAY FROZEN FOOD", 60, 80);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 36px 'Microsoft YaHei', Arial, sans-serif";
+      ctx.fillText("销售收据 SALES RECEIPT", 60, 295);
 
-    ctx.fillStyle = "#475569";
-    ctx.font = "18px Arial, sans-serif";
-    ctx.fillText("公司 ID: 202603158705(003861056-A)", 60, 112);
-    ctx.fillText("NO,22,JALAN BERTAM 22, TAMAN DAYA", 60, 138);
-    ctx.fillText("81100, JOHOR BAHRU, Johor", 60, 164);
-    ctx.fillText("01161345943", 60, 190);
-    ctx.fillText("seakingbay@gmail.com", 60, 216);
+      ctx.fillStyle = "#334155";
+      ctx.font = "bold 20px 'Microsoft YaHei', Arial, sans-serif";
+      ctx.fillText("收据号 Receipt No：" + d.skbNo, 60, 332);
+      ctx.fillText("订单号 Order No：" + d.ordNo, 60, 362);
 
-    if (logoImg) {
-      ctx.drawImage(logoImg, W - 260, 55, 190, 175);
-    }
+      ctx.fillStyle = "#64748b";
+      ctx.font = "bold 18px 'Microsoft YaHei', Arial, sans-serif";
+      ctx.fillText("开具账单给 Bill To", 60, 415);
+      ctx.fillText("下单日期 Order Date", W - 360, 415);
 
-    ctx.fillStyle = "#0f172a";
-    ctx.font = "bold 36px 'Microsoft YaHei', Arial, sans-serif";
-    ctx.fillText("销售收据", 60, 295);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 20px 'Microsoft YaHei', Arial, sans-serif";
+      ctx.fillText(d.name + " (" + d.phone + ")", 60, 445);
+      ctx.fillText(d.dStr, W - 360, 445);
 
-    ctx.fillStyle = "#334155";
-    ctx.font = "bold 20px 'Microsoft YaHei', Arial, sans-serif";
-    ctx.fillText("收据号：" + d.skbNo, 60, 332);
-    ctx.fillText("订单号：" + d.ordNo, 60, 362);
+      ctx.fillStyle = "#334155";
+      ctx.font = "18px 'Microsoft YaHei', Arial, sans-serif";
+      var curAddrY = 474;
+      if (d.addr1) { ctx.fillText(d.addr1, 60, curAddrY); curAddrY += 27; }
+      if (d.addr2) { ctx.fillText(d.addr2, 60, curAddrY); curAddrY += 27; }
+      if (d.addr3) { ctx.fillText(d.addr3, 60, curAddrY); curAddrY += 27; }
+      if (d.memo) { ctx.fillText("备注 Note：" + d.memo, 60, curAddrY + 4); curAddrY += 30; }
 
-    ctx.fillStyle = "#64748b";
-    ctx.font = "bold 18px 'Microsoft YaHei', Arial, sans-serif";
-    ctx.fillText("开具账单给", 60, 415);
-    ctx.fillText("下单日期", W - 360, 415);
-
-    ctx.fillStyle = "#0f172a";
-    ctx.font = "bold 20px 'Microsoft YaHei', Arial, sans-serif";
-    ctx.fillText(d.name + " (" + d.phone + ")", 60, 445);
-    ctx.fillText(d.dStr, W - 360, 445);
-
-    ctx.fillStyle = "#334155";
-    ctx.font = "18px 'Microsoft YaHei', Arial, sans-serif";
-    var nextY = wrapText(d.addr, 60, 474, 520, 26);
-    if (d.memo) nextY = wrapText("备注：" + d.memo, 60, nextY + 4, 520, 26);
-
-    var tTop = Math.max(545, nextY + 25);
-    ctx.fillStyle = "#e2e8f0";
-    ctx.fillRect(60, tTop, W - 120, 46);
-
-    ctx.fillStyle = "#1e293b";
-    ctx.font = "bold 19px 'Microsoft YaHei', Arial, sans-serif";
-    ctx.fillText("#", 78, tTop + 30);
-    ctx.fillText("品目 & 描述", 125, tTop + 30);
-    ctx.textAlign = "right";
-    ctx.fillText("数量", 650, tTop + 30);
-    ctx.fillText("价格", 785, tTop + 30);
-    ctx.fillText("金额", W - 78, tTop + 30);
-    ctx.textAlign = "left";
-
-    var curY = tTop + 46;
-    d.items.forEach(function(it, idx) {
-      ctx.fillStyle = idx % 2 === 1 ? "#f8fafc" : "#ffffff";
-      ctx.fillRect(60, curY, W - 120, rowH);
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.beginPath(); ctx.moveTo(60, curY + rowH); ctx.lineTo(W - 60, curY + rowH); ctx.stroke();
+      var tTop = Math.max(585, curAddrY + 22);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(60, tTop, W - 120, 56);
 
       ctx.fillStyle = "#1e293b";
-      ctx.font = "19px 'Microsoft YaHei', Arial, sans-serif";
-      ctx.fillText(String(idx + 1), 78, curY + 34);
-      ctx.fillText(it.name, 125, curY + 34);
+      ctx.font = "bold 17px 'Microsoft YaHei', Arial, sans-serif";
+      ctx.fillText("#", 78, tTop + 24);
+      ctx.fillText("品目 & 描述", 120, tTop + 24);
+      ctx.font = "14px Arial, sans-serif";
+      ctx.fillStyle = "#475569";
+      ctx.fillText("Item & Description", 120, tTop + 44);
+
       ctx.textAlign = "right";
-      ctx.fillText(it.qty.toFixed(2) + " 件", 650, curY + 34);
-      ctx.fillText(it.price.toFixed(2), 785, curY + 34);
-      ctx.fillText(it.total.toFixed(2), W - 78, curY + 34);
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "bold 17px 'Microsoft YaHei', Arial, sans-serif";
+      ctx.fillText("数量", 650, tTop + 24);
+      ctx.fillText("价格", 785, tTop + 24);
+      ctx.fillText("金额", W - 78, tTop + 24);
+      ctx.font = "14px Arial, sans-serif";
+      ctx.fillStyle = "#475569";
+      ctx.fillText("Qty", 650, tTop + 44);
+      ctx.fillText("Price", 785, tTop + 44);
+      ctx.fillText("Amount", W - 78, tTop + 44);
       ctx.textAlign = "left";
-      curY += rowH;
-    });
 
-    var sumY = curY + 35;
-    ctx.fillStyle = "#64748b";
-    ctx.font = "bold 18px Arial, sans-serif";
-    ctx.fillText("Payment Details", 60, sumY);
-    ctx.fillStyle = "#1e293b";
-    ctx.font = "18px 'Microsoft YaHei', Arial, sans-serif";
-    ctx.fillText("Payment Mode : 现金 / COD / Bank Transfer", 60, sumY + 32);
+      var curY = tTop + 56;
+      d.items.forEach(function(it, idx) {
+        ctx.fillStyle = idx % 2 === 1 ? "#f8fafc" : "#ffffff";
+        ctx.fillRect(60, curY, W - 120, rowH);
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.beginPath(); ctx.moveTo(60, curY + rowH); ctx.lineTo(W - 60, curY + rowH); ctx.stroke();
 
-    ctx.textAlign = "right";
-    ctx.font = "19px 'Microsoft YaHei', Arial, sans-serif";
-    ctx.fillText("小计：", 770, sumY);
-    ctx.fillText(d.sub.toFixed(2), W - 78, sumY);
-    sumY += 32;
-    ctx.fillText("运费：", 770, sumY);
-    ctx.fillText(d.fee.toFixed(2), W - 78, sumY);
-    if (d.disc > 0) {
+        ctx.fillStyle = "#1e293b";
+        ctx.font = "19px 'Microsoft YaHei', Arial, sans-serif";
+        ctx.fillText(String(idx + 1), 78, curY + 34);
+        if (it.en) {
+          ctx.font = "bold 18px 'Microsoft YaHei', Arial, sans-serif";
+          ctx.fillText(it.cn, 120, curY + 28);
+          ctx.fillStyle = "#475569";
+          ctx.font = "16px Arial, sans-serif";
+          ctx.fillText(it.en, 120, curY + 52);
+        } else {
+          ctx.font = "bold 18px 'Microsoft YaHei', Arial, sans-serif";
+          ctx.fillText(it.cn, 120, curY + 40);
+        }
+
+        ctx.fillStyle = "#1e293b";
+        ctx.textAlign = "right";
+        ctx.font = "18px 'Microsoft YaHei', Arial, sans-serif";
+        ctx.fillText(it.qty.toFixed(2) + " 件", 650, curY + 40);
+        ctx.fillText(it.price.toFixed(2), 785, curY + 40);
+        ctx.fillText(it.total.toFixed(2), W - 78, curY + 40);
+        ctx.textAlign = "left";
+        curY += rowH;
+      });
+
+      var sumY = curY + 35;
+      ctx.fillStyle = "#64748b";
+      ctx.font = "bold 18px Arial, sans-serif";
+      ctx.fillText("Payment Details", 60, sumY);
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "18px 'Microsoft YaHei', Arial, sans-serif";
+      ctx.fillText("Payment Mode : 现金 / COD / Bank Transfer", 60, sumY + 32);
+
+      ctx.textAlign = "right";
+      ctx.font = "18px 'Microsoft YaHei', Arial, sans-serif";
+      ctx.fillText("小计 Subtotal：", 770, sumY);
+      ctx.fillText(d.sub.toFixed(2), W - 78, sumY);
       sumY += 32;
-      ctx.fillText("折扣 (" + d.promo + ")：", 770, sumY);
-      ctx.fillText("-" + d.disc.toFixed(2), W - 78, sumY);
+      ctx.fillText("运费 Delivery：", 770, sumY);
+      ctx.fillText(d.fee.toFixed(2), W - 78, sumY);
+      if (d.disc > 0) {
+        sumY += 32;
+        ctx.fillText("折扣 Discount (" + d.promo + ")：", 770, sumY);
+        ctx.fillText("-" + d.disc.toFixed(2), W - 78, sumY);
+      }
+      sumY += 14;
+      ctx.strokeStyle = "#94a3b8";
+      ctx.beginPath(); ctx.moveTo(620, sumY); ctx.lineTo(W - 60, sumY); ctx.stroke();
+      sumY += 34;
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 22px 'Microsoft YaHei', Arial, sans-serif";
+      ctx.fillText("合计 Total：", 770, sumY);
+      ctx.fillText("MYR " + d.total.toFixed(2), W - 78, sumY);
+      ctx.textAlign = "left";
+
+      var termY = sumY + 75;
+      ctx.fillStyle = "#334155";
+      ctx.font = "bold 19px 'Microsoft YaHei', Arial, sans-serif";
+      ctx.fillText("服务条款 Terms & Conditions", 60, termY);
+      ctx.font = "17px Arial, sans-serif";
+      ctx.fillStyle = "#475569";
+      ctx.fillText("1. You can choose to pay by bank.", 60, termY + 32);
+      ctx.fillText("2. HONG LEONG BANK 00650154643 (LIM BEE FONG)", 60, termY + 60);
+      ctx.fillText("3. You can choose cash on delivery / duit now.", 60, termY + 88);
+      ctx.fillText("4. No return or exchange after the goods arrive.", 60, termY + 116);
+
+      ctx.save();
+      ctx.translate(W - 230, termY + 65);
+      ctx.rotate(-14 * Math.PI / 180);
+      ctx.strokeStyle = "rgba(220, 38, 38, 0.85)";
+      ctx.lineWidth = 5;
+      ctx.strokeRect(-145, -45, 290, 90);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-138, -38, 276, 76);
+      ctx.fillStyle = "rgba(220, 38, 38, 0.88)";
+      ctx.textAlign = "center";
+      ctx.font = "bold 30px 'Microsoft YaHei', Arial, sans-serif";
+      ctx.fillText("已成功下单", 0, -2);
+      ctx.font = "bold 16px Arial, sans-serif";
+      ctx.fillText("ORDER CONFIRMED", 0, 26);
+      ctx.restore();
+
+      var link = document.createElement("a");
+      link.download = "SeaKingBay_Receipt_" + d.skbNo + ".png";
+      link.href = canvas.toDataURL("image/png");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      alert("✅ 订单已成功提交给商家，电子收据图片已自动保存到您的设备！");
+      cart = {}; draw(); sum();
+      document.getElementById("rMod").classList.remove("on");
+      if (btn) { btn.disabled = false; btn.textContent = "✅ 确认提交订单并保存电子收据"; }
     }
-    sumY += 14;
-    ctx.strokeStyle = "#94a3b8";
-    ctx.beginPath(); ctx.moveTo(640, sumY); ctx.lineTo(W - 60, sumY); ctx.stroke();
-    sumY += 34;
-    ctx.fillStyle = "#0f172a";
-    ctx.font = "bold 22px 'Microsoft YaHei', Arial, sans-serif";
-    ctx.fillText("合计：", 770, sumY);
-    ctx.fillText("MYR " + d.total.toFixed(2), W - 78, sumY);
-    ctx.textAlign = "left";
 
-    var termY = sumY + 75;
-    ctx.fillStyle = "#334155";
-    ctx.font = "bold 19px 'Microsoft YaHei', Arial, sans-serif";
-    ctx.fillText("服务条款", 60, termY);
-    ctx.font = "17px Arial, sans-serif";
-    ctx.fillStyle = "#475569";
-    ctx.fillText("1. You can choose to pay by bank.", 60, termY + 32);
-    ctx.fillText("2. HONG LEONG BANK 00650154643 (LIM BEE FONG)", 60, termY + 60);
-    ctx.fillText("3. You can choose cash on delivery / duit now.", 60, termY + 88);
-    ctx.fillText("4. No return or exchange after the goods arrive.", 60, termY + 116);
-
-    ctx.save();
-    ctx.translate(W - 230, termY + 65);
-    ctx.rotate(-14 * Math.PI / 180);
-    ctx.strokeStyle = "rgba(220, 38, 38, 0.85)";
-    ctx.lineWidth = 5;
-    ctx.strokeRect(-145, -45, 290, 90);
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-138, -38, 276, 76);
-    ctx.fillStyle = "rgba(220, 38, 38, 0.88)";
-    ctx.textAlign = "center";
-    ctx.font = "bold 30px 'Microsoft YaHei', Arial, sans-serif";
-    ctx.fillText("已成功下单", 0, -2);
-    ctx.font = "bold 16px Arial, sans-serif";
-    ctx.fillText("ORDER CONFIRMED", 0, 26);
-    ctx.restore();
-
-    var link = document.createElement("a");
-    link.download = "SeaKingBay_Receipt_" + d.skbNo + ".png";
-    link.href = canvas.toDataURL("image/png");
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    goWa(true);
-  }
-
-  var logoEl = document.querySelector("header img, .logo img, img");
-  if (logoEl && logoEl.src) {
     var img = new Image();
-    img.crossOrigin = "anonymous";
     img.onload = function() { renderBody(img); };
     img.onerror = function() { renderBody(null); };
-    img.src = logoEl.src;
-  } else {
-    renderBody(null);
-  }
+    img.src = "logo.png?t=" + Date.now();
+  });
 }
 
 function addPromo() {
