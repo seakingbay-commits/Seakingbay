@@ -625,13 +625,13 @@ function goWa(isAutoSave) {
   var customerText = lastOrd ? lastOrd.txtCustomer : merchantText;
   var rawPhone = document.getElementById("cP").value.replace(/\D/g, "");
   if (rawPhone.indexOf("0") === 0) rawPhone = "6" + rawPhone;
-  var waReply = "https://wa.me" + rawPhone + "?text=" + encodeURIComponent("您好，这是您在【海王湾冷冻食品 Sea King Bay】的订单确认单：\n\n" + customerText);
+  var waReply = "https://wa.me" + rawPhone + "?text=" + encodeURIComponent("您好，这是您在【海王湾冷冻食品 Sea King Bay】的订单确认单：\n\n" + customerText); encodeURIComponent("您好，这是您在【海王湾冷冻食品 Sea King Bay】的订单确认单：\n\n" + customerText);
   var tgText = "🚨 【新订单提醒】\n\n" + merchantText + "\n\n👉 点击直接WhatsApp转发确认单给顾客：\n" + waReply;
 
   var btn = document.querySelector("#rMod button[onclick*='goWa']");
   if (btn) { btn.disabled = true; btn.textContent = "正在发送订单..."; }
 
-  var url = "https://telegram.org" + botToken + "/sendMessage?chat_id=" + chatId + "&text=" + encodeURIComponent(tgText);
+var url = "https://telegram.org" + botToken + "/sendMessage?chat_id=" + chatId + "&text=" + encodeURIComponent(tgText);
   fetch(url, { mode: "no-cors" }).then(function() {
     if (lastOrd) lastOrd.submitted = true;
     alert(isAutoSave ? "✅ 电子单据图片已保存下载，同时订单已自动提交给商家！" : "✅ 订单已成功提交！商家已收到您的订单，稍后将通过 WhatsApp 与您联系确认。");
