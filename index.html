@@ -510,7 +510,7 @@ function getGps() {
   }, function(){ m.textContent = "⚠️ 定位失败，请手动选区。"; });
 }
 
-function doOrd() {
+function doOrd() { 
   if (out) { window.open(P_HTTPS + "wa.me/601161345943?text=" + encodeURIComponent("您好海王湾冷冻食品，请问古来以外地区可以配送吗？")); return; }
   if (fee === null) { alert("请先选择配送区域！"); return; }
   var n=document.getElementById("cN").value.trim(), p=document.getElementById("cP").value.trim(), a=document.getElementById("cA").value.trim(), mm=document.getElementById("cM").value.trim();
@@ -536,7 +536,35 @@ STORE.menu.forEach(function(it){
   document.getElementById("rMod").classList.add("on");
 }
 
-function goWa() { window.open(P_HTTPS + "wa.me/601161345943?text=" + encodeURIComponent(wa)); }
+function goWa() {
+  var botToken = "9078141801:AAHdBykUHTeEXegNtN6iJOttCuPPyD6ThIQ";
+  var chatId = "893453336";
+  var rawPhone = document.getElementById("cP").value.replace(/\D/g, "");
+  if (rawPhone.indexOf("0") === 0) rawPhone = "6" + rawPhone;
+  var waReply = "https://wa.me" + rawPhone + "?text=" + encodeURIComponent("您好，这是您在【海王湾冷冻食品 Sea King Bay】的订单确认单：\n\n" + wa);
+  var tgText = "🔔 【新订单提醒】\n\n" + wa + "\n\n👉 点击直接WhatsApp转发确认单给顾客：\n" + waReply;
+
+  var btn = document.querySelector("#rMod button[onclick*='goWa']") || event.target;
+  if (btn) { btn.disabled = true; btn.textContent = "正在发送订单..."; }
+
+  fetch("https://telegram.org" + botToken + "/sendMessage", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chat_id: chatId, text: tgText })
+  }).then(function(res) {
+    if (res.ok) {
+      alert("✅ 订单已成功提交！商家已收到您的订单，稍后将通过 WhatsApp 与您联系确认。");
+      cart = {}; draw(); sum();
+      document.getElementById("rMod").classList.remove("on");
+    } else {
+      alert("❌ 发送失败，请检查网络后重试，或直接联系商家 WhatsApp。");
+    }
+  }).catch(function() {
+    alert("❌ 网络连接异常，订单未发出，请重试。");
+  }).finally(function() {
+    if (btn) { btn.disabled = false; btn.textContent = "确认发送订单"; }
+  });
+}
 
 function addPromo() {
   var c = document.getElementById("newCode").value.trim().toUpperCase();
