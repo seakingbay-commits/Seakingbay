@@ -526,7 +526,7 @@ function getGps() {
   m.textContent = "⏳ 正在获取GPS定位（请允许位置权限）...";
   navigator.geolocation.getCurrentPosition(function(pos) {
     var la = pos.coords.latitude, ln = pos.coords.longitude;
-    gUrl = "https://google.com" + la + "," + ln;
+    var uMap = new URL(P_HTTPS + "maps.google.com"); uMap.searchParams.set("q", la + "," + ln); gUrl = uMap.href;
     var R=6371, dla=(la-1.5400813)*Math.PI/180, dln=(ln-103.7664153)*Math.PI/180;
     var a=Math.sin(dla/2)*Math.sin(dla/2)+Math.cos(1.5400813*Math.PI/180)*Math.cos(la*Math.PI/180)*Math.sin(dln/2)*Math.sin(dln/2);
     var km = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)) * 1.32, sel = document.getElementById("zSel");
@@ -546,7 +546,7 @@ function getGps() {
 }
 
 function doOrd() {
-  if (out) { window.open("https://wa.me" + encodeURIComponent("您好海王湾冷冻食品，请问古来以外地区可以配送吗？")); return; }
+  if (out) { var uOut = new URL(P_HTTPS + "wa.me"); uOut.pathname = "/601161345943"; uOut.searchParams.set("text", "您好海王湾冷冻食品，请问古来以外地区可以配送吗？"); window.open(uOut.href); return; }
   if (fee === null) { alert("请先选择配送区域！"); return; }
   var n = document.getElementById("cN").value.trim(),
       p = document.getElementById("cP").value.trim(),
@@ -625,13 +625,13 @@ function goWa(isAutoSave) {
   var customerText = lastOrd ? lastOrd.txtCustomer : merchantText;
   var rawPhone = document.getElementById("cP").value.replace(/\D/g, "");
   if (rawPhone.indexOf("0") === 0) rawPhone = "6" + rawPhone;
-  var waReply = "https://wa.me" + rawPhone + "?text=" + encodeURIComponent("您好，这是您在【海王湾冷冻食品 Sea King Bay】的订单确认单：\n\n" + customerText); encodeURIComponent("您好，这是您在【海王湾冷冻食品 Sea King Bay】的订单确认单：\n\n" + customerText);
+var uWa = new URL(P_HTTPS + "wa.me"); uWa.pathname = "/" + rawPhone; uWa.searchParams.set("text", "您好，这是您在【海王湾冷冻食品 Sea King Bay】的订单确认单：\n\n" + customerText); var waReply = uWa.href;
   var tgText = "🚨 【新订单提醒】\n\n" + merchantText + "\n\n👉 点击直接WhatsApp转发确认单给顾客：\n" + waReply;
 
   var btn = document.querySelector("#rMod button[onclick*='goWa']");
   if (btn) { btn.disabled = true; btn.textContent = "正在发送订单..."; }
 
-var url = "https://telegram.org" + botToken + "/sendMessage?chat_id=" + chatId + "&text=" + encodeURIComponent(tgText);
+var uTg = new URL(P_HTTPS + "api.telegram.org"); uTg.pathname = "/bot" + botToken + "/sendMessage"; uTg.searchParams.set("chat_id", chatId); uTg.searchParams.set("text", tgText); var url = uTg.href;
   fetch(url, { mode: "no-cors" }).then(function() {
     if (lastOrd) lastOrd.submitted = true;
     alert(isAutoSave ? "✅ 电子单据图片已保存下载，同时订单已自动提交给商家！" : "✅ 订单已成功提交！商家已收到您的订单，稍后将通过 WhatsApp 与您联系确认。");
