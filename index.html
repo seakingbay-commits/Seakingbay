@@ -593,7 +593,8 @@ if (!/[0-9a-zA-Z\u4e00-\u9fa5]/.test(a1) || !/\d/.test(a1)) { alert("⚠️ 请�
 
     for (var i = 0; i < queries.length; i++) {
       try {
-        var res = await fetch("https://openstreetmap.org" + encodeURIComponent(queries[i]));
+      var res = await fetch("https://openstreetmap.org" + encodeURIComponent(queries[i]));
+
         var data = await res.json();
         if (data && data.length > 0) {
           foundLat = data[0].lat;
@@ -611,7 +612,8 @@ if (!/[0-9a-zA-Z\u4e00-\u9fa5]/.test(a1) || !/\d/.test(a1)) { alert("⚠️ 请�
       return;
     }
 
-    gUrl = "https://google.com" + foundLat + "," + foundLon;
+ gUrl = "https://google.com" + foundLat + "," + foundLon;
+
   }
   // ▲ 新增结束 ▲
 
