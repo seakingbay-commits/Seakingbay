@@ -578,12 +578,14 @@ if (!n || !p || !a1 || !a2 || !pc || !dt || !st) { alert("请完整填写姓名�
 if (!/[0-9a-zA-Z\u4e00-\u9fa5]/.test(a1) || !/\d/.test(a1)) { alert("⚠️ 请在【地址1】填写具体的门牌号或单元号（例如：No. 22 或 Unit 05-12），没有门牌号无法派送哦！"); document.getElementById("cA1").focus(); return; }
 
 
-  // ▼ 新增：如果没有点一键定位，或修改过地址导致旧定位已清空，自动按新地址解析坐标 ▼
+   // ▼ 新增：自动解析坐标（已修复按钮id空值报错 + 完整地图链接） ▼
   if (!gUrl) {
-    var btn = document.getElementById("bord");
-    var oldTxt = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = "正在验证地址定位...";
+    var btn = document.getElementById("bord") || document.getElementById("bOrd");
+    var oldTxt = btn ? btn.textContent : "";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "正在验证地址定位...";
+    }
 
     var queries = [
       [a2, a3, pc, dt, st, "Malaysia"].filter(Boolean).join(", "),
@@ -593,8 +595,8 @@ if (!/[0-9a-zA-Z\u4e00-\u9fa5]/.test(a1) || !/\d/.test(a1)) { alert("⚠️ 请�
 
     for (var i = 0; i < queries.length; i++) {
       try {
-      var res = await fetch("https://openstreetmap.org" + encodeURIComponent(queries[i]));
-
+        var osmApi = "https://" + "nominatim.openstreetmap.org/search?format=json&limit=1&q=";
+        var res = await fetch(osmApi + encodeURIComponent(queries[i]));
         var data = await res.json();
         if (data && data.length > 0) {
           foundLat = data[0].lat;
@@ -604,16 +606,17 @@ if (!/[0-9a-zA-Z\u4e00-\u9fa5]/.test(a1) || !/\d/.test(a1)) { alert("⚠️ 请�
       } catch (e) {}
     }
 
-    btn.disabled = false;
-    btn.textContent = oldTxt;
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = oldTxt;
+    }
 
     if (!foundLat || !foundLon) {
       alert("⚠️ 无法识别该地址的准确地图定位！\n\n请检查 Postcode / 路名是否填写正确，或直接点击上方的【📍 获取当前定位】按钮后再确认下单。");
       return;
     }
 
- gUrl = "https://google.com" + foundLat + "," + foundLon;
-
+    gUrl = "https://" + "https://google.com" + foundLat + "," + foundLon;
   }
   // ▲ 新增结束 ▲
 
