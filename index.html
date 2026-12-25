@@ -72,17 +72,8 @@ body{background:#f1f5f9;color:#1e293b;padding-bottom:95px}
 </head>
 <body>
 <div class="hd">
-  <div class="logo">
-    <svg viewBox="0 0 120 110" width="64" height="60">
-      <path d="M46 34 C44 22,36 22,37 15 C38 11,42 12,42 17 C42 20,45 22,48 21 C47 15,49 11,52 12 C55 13,53 19,52 24 C55 23,58 20,59 17 C60 14,63 15,62 19 C60 25,53 28,52 34 Z" fill="#f59e0b"/>
-      <path d="M68 34 C66 23,60 22,61 16 C62 12,65 13,65 18 C65 21,68 22,70 21 C70 15,72 11,75 12 C78 13,76 19,74 24 C77 23,80 20,81 17 C82 14,85 15,84 19 C82 25,75 28,74 34 Z" fill="#f59e0b"/>
-      <path d="M35 50 C48 28,82 28,96 48 C84 62,56 62,44 74 C40 66,36 58,35 50 Z" fill="#0369a1"/>
-      <path d="M46 36 L34 32 L39 44 Z" fill="#0369a1"/>
-      <path d="M45 56 C58 46,78 46,92 49 C78 60,56 60,45 72 C43 65,44 60,45 56 Z" fill="#38bdf8"/>
-      <circle cx="83" cy="43" r="2.2" fill="#fff"/>
-      <path d="M18 76 C35 68,52 84,72 74 C86 67,98 70,106 75 C94 74,84 74,70 81 C50 91,34 75,18 76 Z" fill="#0ea5e9"/>
-      <path d="M22 84 C38 78,54 92,76 82 C88 76,98 78,104 82 C92 82,82 83,72 88 C52 97,36 85,22 84 Z" fill="#0369a1"/>
-    </svg>
+   <div class="logo" style="padding:0; overflow:hidden;">
+    <img src="logo.png" alt="海王湾冷冻食品 Logo" style="width:100%; height:100%; object-fit:cover;">
   </div>
   <h1>海王湾冷冻食品</h1>
   <div class="en">— Sea King Bay —</div>
@@ -536,6 +527,26 @@ function getGps() {
     else if (km <= 38) { fee=15; sel.value="15"; zTxt="GPS约"+km.toFixed(1)+"km(RM15)"; }
     else { fee=null; out=true; sel.value="out"; zTxt="超区"; }
     m.textContent = "✅ 定位完成：" + zTxt; sum();
+// ▼ 新增：自动把GPS坐标转成地址并填入下方输入框 ▼
+fetch("https://openstreetmap.org" + pos.coords.latitude + "&lon=" + pos.coords.longitude)
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    if (d && d.address) {
+      var ad = d.address;
+      if (ad.road && !document.getElementById("cA2").value) document.getElementById("cA2").value = ad.road;
+      var area = ad.suburb || ad.neighbourhood || ad.village || ad.residential || "";
+      if (area && !document.getElementById("cA3").value) document.getElementById("cA3").value = area;
+      if (ad.postcode) {
+        var pcEl = document.getElementById("cPost");
+        pcEl.value = ad.postcode;
+        pcEl.dispatchEvent(new Event("input")); // 触发你原本的邮编自动生成县和州
+      }
+      // 恢复被清空的 gUrl（因为上面触发了 input 事件）
+      gUrl = "https://google.com" + pos.coords.latitude + "," + pos.coords.longitude;
+    }
+  }).catch(function() {});
+// ▲ 新增结束 ▲
+
   }, function(err) {
     var tip = "定位失败，请手动选区。";
     if (err.code === 1) tip = "定位权限被拒！若在微信/WhatsApp内请点右上角用 Safari/Chrome 打开，或手动选区。";
@@ -544,7 +555,14 @@ function getGps() {
   }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
 }
 
-function doOrd() {
+// ▼ 新增：只要顾客手动修改了地址或邮编，自动清空旧的 GPS 定位 ▼
+["cA1", "cA2", "cA3", "cPost", "cDist", "cState"].forEach(function(id) {
+  var el = document.getElementById(id);
+  if (el) el.addEventListener("input", function() { gUrl = ""; });
+});
+// ▲ 新增结束 ▲
+
+async function doOrd() {
   if (out) { var uOut = new URL(P_HTTPS + "wa.me"); uOut.pathname = "/601161345943"; uOut.searchParams.set("text", "您好海王湾冷冻食品，请问古来以外地区可以配送吗？"); window.open(uOut.href); return; }
   if (fee === null) { alert("请先选择配送区域！"); return; }
   var n = document.getElementById("cN").value.trim(),
@@ -556,7 +574,46 @@ function doOrd() {
       dt = document.getElementById("cDist").value.trim(),
       st = document.getElementById("cState").value.trim(),
       mm = document.getElementById("cM").value.trim();
-  if (!n || !p || !a1 || !a2 || !pc || !dt || !st) { alert("请完整填写姓名、电话、地址1、地址2、Postcode、县和州！"); return; }
+if (!n || !p || !a1 || !a2 || !pc || !dt || !st) { alert("请完整填写姓名、电话、地址1、地址2、Postcode、县和州！"); return; }
+if (!/[0-9a-zA-Z\u4e00-\u9fa5]/.test(a1) || !/\d/.test(a1)) { alert("⚠️ 请在【地址1】填写具体的门牌号或单元号（例如：No. 22 或 Unit 05-12），没有门牌号无法派送哦！"); document.getElementById("cA1").focus(); return; }
+
+
+  // ▼ 新增：如果没有点一键定位，或修改过地址导致旧定位已清空，自动按新地址解析坐标 ▼
+  if (!gUrl) {
+    var btn = document.getElementById("bord");
+    var oldTxt = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "正在验证地址定位...";
+
+    var queries = [
+      [a2, a3, pc, dt, st, "Malaysia"].filter(Boolean).join(", "),
+      [pc, dt, st, "Malaysia"].filter(Boolean).join(", ")
+    ];
+    var foundLat = null, foundLon = null;
+
+    for (var i = 0; i < queries.length; i++) {
+      try {
+        var res = await fetch("https://openstreetmap.org" + encodeURIComponent(queries[i]));
+        var data = await res.json();
+        if (data && data.length > 0) {
+          foundLat = data[0].lat;
+          foundLon = data[0].lon;
+          break;
+        }
+      } catch (e) {}
+    }
+
+    btn.disabled = false;
+    btn.textContent = oldTxt;
+
+    if (!foundLat || !foundLon) {
+      alert("⚠️ 无法识别该地址的准确地图定位！\n\n请检查 Postcode / 路名是否填写正确，或直接点击上方的【📍 获取当前定位】按钮后再确认下单。");
+      return;
+    }
+
+    gUrl = "https://google.com" + foundLat + "," + foundLon;
+  }
+  // ▲ 新增结束 ▲
 
   var s = 0, lines = "", itemsArr = [];
   STORE.menu.forEach(function(it) {
